@@ -1,5 +1,6 @@
  import { motion } from 'framer-motion';
  import valhoraIcon from '@/assets/valhora-icon.png';
+import { ArrowRight } from 'lucide-react';
  
  const HeroSection = () => {
    const scrollToContact = () => {
@@ -8,6 +9,13 @@
        element.scrollIntoView({ behavior: 'smooth' });
      }
    };
+
+  const scrollToServices = () => {
+    const element = document.getElementById('servicios');
+    if (element) {
+      element.scrollIntoView({ behavior: 'smooth' });
+    }
+  };
  
    return (
      <section
@@ -59,15 +67,25 @@
            initial={{ opacity: 0, y: 30 }}
            animate={{ opacity: 1, y: 0 }}
            transition={{ duration: 0.8, delay: 0.6, ease: 'easeOut' }}
+          className="flex flex-col sm:flex-row items-center justify-center gap-4"
          >
            <motion.button
              onClick={scrollToContact}
-             className="gradient-button px-8 py-4 text-sm md:text-base tracking-wider text-primary-foreground animate-pulse-glow"
+            className="gradient-button px-8 py-4 text-sm md:text-base tracking-wider text-primary-foreground animate-pulse-glow flex items-center gap-2"
              whileHover={{ scale: 1.05 }}
              whileTap={{ scale: 0.98 }}
            >
-             Solicitar consultoría gratuita
+            Solicitar Consultoría Gratuita
+            <ArrowRight className="w-4 h-4" />
            </motion.button>
+          <motion.button
+            onClick={scrollToServices}
+            className="px-8 py-4 text-sm md:text-base tracking-wider text-foreground border border-foreground/30 rounded-full hover:border-foreground/60 transition-colors"
+            whileHover={{ scale: 1.05 }}
+            whileTap={{ scale: 0.98 }}
+          >
+            Nuestros Servicios
+          </motion.button>
          </motion.div>
  
          {/* Scroll indicator */}
