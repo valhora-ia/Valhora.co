@@ -2,6 +2,7 @@
  import { motion } from 'framer-motion';
  import { Menu, X } from 'lucide-react';
  import valhoraIcon from '@/assets/valhora-icon.png';
+import valhoraText from '@/assets/valhora-text.png';
  
  const navItems = [
    { name: 'INICIO', href: '#inicio' },
@@ -66,9 +67,7 @@
              whileHover={{ scale: 1.02 }}
            >
              <img src={valhoraIcon} alt="VALHORA" className="h-10 w-auto" />
-             <span className="text-xl font-bold tracking-widest text-foreground hidden sm:block">
-               VALHORA
-             </span>
+              <img src={valhoraText} alt="VALHORA" className="h-5 w-auto hidden sm:block" />
            </motion.a>
  
            {/* Desktop Navigation */}
