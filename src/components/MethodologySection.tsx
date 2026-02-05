@@ -1,5 +1,6 @@
  import { motion } from 'framer-motion';
  import { Search, PenTool, Cog, Sparkles, Rocket, RefreshCw } from 'lucide-react';
+import type { Variants } from 'framer-motion';
  
  const steps = [
    {
@@ -39,7 +40,7 @@
    },
  ];
  
- const containerVariants = {
+const containerVariants: Variants = {
    hidden: { opacity: 0 },
    visible: {
      opacity: 1,
@@ -49,14 +50,14 @@
    },
  };
  
- const itemVariants = {
+const itemVariants: Variants = {
    hidden: { opacity: 0, y: 30 },
    visible: {
      opacity: 1,
      y: 0,
      transition: {
        duration: 0.6,
-       ease: 'easeOut',
+      ease: 'easeOut' as const,
      },
    },
  };
