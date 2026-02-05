@@ -1,5 +1,5 @@
  import { motion } from 'framer-motion';
- import { Search, PenTool, Cog, Sparkles, Rocket, RefreshCw } from 'lucide-react';
+import { Search, LayoutGrid, Cog, Sparkles, Rocket, Wrench } from 'lucide-react';
 import type { Variants } from 'framer-motion';
  
  const steps = [
@@ -7,15 +7,15 @@ import type { Variants } from 'framer-motion';
      number: '01',
      title: 'Diagnóstico',
      description:
-       'Entendemos tu negocio, tus objetivos y lo que realmente debe lograr tu página web.',
+      'Entendemos tu negocio y lo que tu web debe lograr.',
      icon: Search,
    },
    {
      number: '02',
      title: 'Estructura',
      description:
-       'Definimos el tipo de página ideal, sus secciones, los llamados a la acción y la ruta que debe seguir el visitante.',
-     icon: PenTool,
+      'Definimos secciones, mensajes y el recorrido del visitante.',
+    icon: LayoutGrid,
    },
    {
      number: '03',
