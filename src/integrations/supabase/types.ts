@@ -14,7 +14,21 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      valhorafounders: {
+        Row: {
+          clave: string | null
+          nombre: string | null
+        }
+        Insert: {
+          clave?: string | null
+          nombre?: string | null
+        }
+        Update: {
+          clave?: string | null
+          nombre?: string | null
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
