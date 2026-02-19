@@ -1,328 +1,325 @@
- import { motion } from 'framer-motion';
- import { Mail, Phone, MapPin, Send, Instagram, Clock } from 'lucide-react';
- import { useState } from 'react';
- import valhoraIcon from '@/assets/valhora-icon.png';
- import valhoraText from '@/assets/valhora-text.png';
- import { useToast } from '@/hooks/use-toast';
- 
- const industries = [
-   'Tecnología',
-   'Salud y Bienestar',
-   'Educación',
-   'Comercio / Retail',
-   'Servicios Profesionales',
-   'Gastronomía',
-   'Inmobiliario',
-   'Finanzas',
-   'Otro',
- ];
- 
- const ContactSection = () => {
-   const { toast } = useToast();
-   const [formData, setFormData] = useState({
-     name: '',
-     company: '',
-     email: '',
-     phone: '',
-     industry: '',
-     needs: '',
-   });
- 
-   const handleSubmit = (e: React.FormEvent) => {
-     e.preventDefault();
-     
-     const message = `Hola VALHORA! 👋
- 
- *Solicitud de Consultoría Gratuita*
- 
- 📋 *Datos de contacto:*
- • Nombre: ${formData.name}
- • Empresa: ${formData.company}
- • Email: ${formData.email}
- • Teléfono: ${formData.phone}
- • Industria: ${formData.industry}
- 
- 💬 *¿Qué necesita para su negocio?*
- ${formData.needs}
- 
- Espero su respuesta. ¡Gracias!`;
- 
-     const encodedMessage = encodeURIComponent(message);
-     const whatsappUrl = `https://wa.me/573219670853?text=${encodedMessage}`;
-     
-     window.open(whatsappUrl, '_blank');
-     
-     toast({
-       title: "¡Mensaje preparado!",
-       description: "Serás redirigido a WhatsApp para enviar tu solicitud.",
-     });
-     
-     setFormData({
-       name: '',
-       company: '',
-       email: '',
-       phone: '',
-       industry: '',
-       needs: '',
-     });
-   };
- 
-   return (
-     <section id="contacto" className="relative py-24 md:py-32 px-6">
-       <div className="container mx-auto max-w-5xl relative z-10">
-         {/* CTA Header */}
-         <motion.div
-           initial={{ opacity: 0, y: 30 }}
-           whileInView={{ opacity: 1, y: 0 }}
-           viewport={{ once: true, margin: '-100px' }}
-           transition={{ duration: 0.6 }}
-           className="text-center mb-16"
-         >
-           <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold tracking-wider mb-6">
-             <span className="text-foreground">Solicita tu </span>
-             <span className="gradient-text">Consultoría Gratuita</span>
-           </h2>
-           <p className="text-lg text-foreground/60 max-w-2xl mx-auto">
-             Cuéntanos sobre tu negocio y te ayudaremos a crear la página web perfecta
-           </p>
-         </motion.div>
- 
-         <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
-           {/* Contact Form */}
-           <motion.div
-             initial={{ opacity: 0, x: -30 }}
-             whileInView={{ opacity: 1, x: 0 }}
-             viewport={{ once: true }}
-             transition={{ duration: 0.6 }}
-             className="glass-card p-8"
-           >
-             <form onSubmit={handleSubmit} className="space-y-6">
-               {/* Name and Company */}
-               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                 <div>
-                   <label htmlFor="name" className="block text-sm text-foreground/80 mb-2 tracking-wider">
-                     Nombre completo *
-                   </label>
-                   <input
-                     type="text"
-                     id="name"
-                     value={formData.name}
-                     onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                     className="w-full px-4 py-3 bg-background/50 border border-white/10 rounded-xl text-foreground placeholder:text-foreground/30 focus:outline-none focus:border-primary/50 transition-colors"
-                     placeholder="Tu nombre"
-                     required
-                   />
-                 </div>
-                 <div>
-                   <label htmlFor="company" className="block text-sm text-foreground/80 mb-2 tracking-wider">
-                     Empresa *
-                   </label>
-                   <input
-                     type="text"
-                     id="company"
-                     value={formData.company}
-                     onChange={(e) => setFormData({ ...formData, company: e.target.value })}
-                     className="w-full px-4 py-3 bg-background/50 border border-white/10 rounded-xl text-foreground placeholder:text-foreground/30 focus:outline-none focus:border-primary/50 transition-colors"
-                     placeholder="Nombre de tu empresa"
-                     required
-                   />
-                 </div>
-               </div>
- 
-               {/* Email and Phone */}
-               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                 <div>
-                   <label htmlFor="email" className="block text-sm text-foreground/80 mb-2 tracking-wider">
-                     Email corporativo *
-                   </label>
-                   <input
-                     type="email"
-                     id="email"
-                     value={formData.email}
-                     onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                     className="w-full px-4 py-3 bg-background/50 border border-white/10 rounded-xl text-foreground placeholder:text-foreground/30 focus:outline-none focus:border-primary/50 transition-colors"
-                     placeholder="tu@empresa.com"
-                     required
-                   />
-                 </div>
-                 <div>
-                   <label htmlFor="phone" className="block text-sm text-foreground/80 mb-2 tracking-wider">
-                     Teléfono
-                   </label>
-                   <input
-                     type="tel"
-                     id="phone"
-                     value={formData.phone}
-                     onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                     className="w-full px-4 py-3 bg-background/50 border border-white/10 rounded-xl text-foreground placeholder:text-foreground/30 focus:outline-none focus:border-primary/50 transition-colors"
-                     placeholder="+57 300 123 4567"
-                   />
-                 </div>
-               </div>
- 
-               {/* Industry */}
-               <div>
-                 <label htmlFor="industry" className="block text-sm text-foreground/80 mb-2 tracking-wider">
-                   Industria / Sector
-                 </label>
-                 <select
-                   id="industry"
-                   value={formData.industry}
-                   onChange={(e) => setFormData({ ...formData, industry: e.target.value })}
-                   className="w-full px-4 py-3 bg-background/50 border border-white/10 rounded-xl text-foreground focus:outline-none focus:border-primary/50 transition-colors appearance-none cursor-pointer"
-                 >
-                   <option value="" className="bg-background text-foreground/50">Selecciona tu industria</option>
-                   {industries.map((industry) => (
-                     <option key={industry} value={industry} className="bg-background text-foreground">
-                       {industry}
-                     </option>
-                   ))}
-                 </select>
-               </div>
- 
-               {/* Needs */}
-               <div>
-                 <label htmlFor="needs" className="block text-sm text-foreground/80 mb-2 tracking-wider">
-                   ¿Qué necesitas para tu negocio? *
-                 </label>
-                 <textarea
-                   id="needs"
-                   value={formData.needs}
-                   onChange={(e) => setFormData({ ...formData, needs: e.target.value })}
-                   rows={3}
-                   className="w-full px-4 py-3 bg-background/50 border border-white/10 rounded-xl text-foreground placeholder:text-foreground/30 focus:outline-none focus:border-primary/50 transition-colors resize-none"
-                   placeholder="Cuéntanos sobre tu negocio y qué tipo de página web necesitas..."
-                   required
-                 />
-               </div>
- 
-               <motion.button
-                 type="submit"
-                 className="gradient-button w-full py-4 text-sm tracking-wider text-primary-foreground flex items-center justify-center gap-2 mt-4"
-                 whileHover={{ scale: 1.02 }}
-                 whileTap={{ scale: 0.98 }}
-               >
-                 <Send className="w-4 h-4" />
-                 Solicitar Consultoría Gratuita
-               </motion.button>
-             </form>
-           </motion.div>
- 
-           {/* Contact Info */}
-           <motion.div
-             initial={{ opacity: 0, x: 30 }}
-             whileInView={{ opacity: 1, x: 0 }}
-             viewport={{ once: true }}
-             transition={{ duration: 0.6 }}
-             className="flex flex-col justify-start space-y-6"
-           >
-             <h3 className="text-xl font-semibold text-foreground tracking-wide">
-               Información de Contacto
-             </h3>
-             
-             <div className="space-y-4">
-               <motion.a
-                 href="mailto:valhora.ia@gmail.com"
-                 className="flex items-center gap-4 glass-card p-4 group hover:border-primary/30 transition-colors"
-                 whileHover={{ x: 5 }}
-               >
-                 <div className="p-3 rounded-xl bg-primary/10 border border-primary/20 group-hover:bg-primary/20 transition-colors">
-                   <Mail className="w-5 h-5 text-primary" />
-                 </div>
-                 <div>
-                   <p className="text-sm font-medium text-foreground">Email</p>
-                   <p className="text-sm text-foreground/60">valhora.ia@gmail.com</p>
-                 </div>
-               </motion.a>
- 
-               <motion.a
-                 href="https://wa.me/573219670853"
-                 target="_blank"
-                 rel="noopener noreferrer"
-                 className="flex items-center gap-4 glass-card p-4 group hover:border-primary/30 transition-colors"
-                 whileHover={{ x: 5 }}
-               >
-                 <div className="p-3 rounded-xl bg-primary/10 border border-primary/20 group-hover:bg-primary/20 transition-colors">
-                   <Phone className="w-5 h-5 text-primary" />
-                 </div>
-                 <div>
-                   <p className="text-sm font-medium text-foreground">WhatsApp</p>
-                   <p className="text-sm text-foreground/60">+57 321 967 0853</p>
-                 </div>
-               </motion.a>
- 
-               <motion.div
-                 className="flex items-center gap-4 glass-card p-4 hover:border-primary/30 transition-colors"
-                 whileHover={{ x: 5 }}
-               >
-                 <div className="p-3 rounded-xl bg-primary/10 border border-primary/20">
-                   <MapPin className="w-5 h-5 text-primary" />
-                 </div>
-                 <div>
-                   <p className="text-sm font-medium text-foreground">Ubicación</p>
-                   <p className="text-sm text-foreground/60">Bogotá, Colombia</p>
-                 </div>
-               </motion.div>
-             </div>
- 
-             {/* Social Media */}
-             <div className="pt-4">
-               <p className="text-sm font-medium text-foreground mb-3">Síguenos</p>
-               <motion.a
-                 href="https://www.instagram.com/valhoracol/"
-                 target="_blank"
-                 rel="noopener noreferrer"
-                 className="inline-flex items-center justify-center p-3 rounded-xl bg-primary/10 border border-primary/20 hover:bg-primary/20 transition-colors"
-                 whileHover={{ scale: 1.1 }}
-                 whileTap={{ scale: 0.95 }}
-               >
-                 <Instagram className="w-5 h-5 text-primary" />
-               </motion.a>
-             </div>
- 
-             {/* Business Hours */}
-             <div className="glass-card p-4 mt-4">
-               <div className="flex items-center gap-3 mb-2">
-                 <Clock className="w-5 h-5 text-primary" />
-                 <p className="text-sm font-medium text-foreground">Horario de Atención</p>
-               </div>
-               <p className="text-sm text-foreground/60 ml-8">Lunes a Viernes: 8:00 AM - 6:00 PM</p>
-               <p className="text-sm text-foreground/60 ml-8">Sábados: 9:00 AM - 1:00 PM</p>
-             </div>
-           </motion.div>
-         </div>
- 
-         {/* Footer */}
-         <motion.footer
-           initial={{ opacity: 0 }}
-           whileInView={{ opacity: 1 }}
-           viewport={{ once: true }}
-           transition={{ duration: 0.6, delay: 0.3 }}
-           className="mt-24 pt-12 border-t border-white/10"
-         >
-           <div className="flex flex-col md:flex-row items-center justify-between gap-6">
-             <div className="flex items-center gap-3">
-               <img src={valhoraIcon} alt="VALHORA" className="h-8 w-auto" />
-               <img src={valhoraText} alt="VALHORA" className="h-4 w-auto" />
-             </div>
- 
-             <div className="flex items-center gap-6 text-sm text-foreground/50">
-               <a href="#" className="hover:text-foreground transition-colors">
-                 Términos
-               </a>
-               <a href="#" className="hover:text-foreground transition-colors">
-                 Privacidad
-               </a>
-             </div>
- 
-             <p className="text-sm text-foreground/50">
-               © 2026 VALHORA. Todos los derechos reservados.
-             </p>
-           </div>
-         </motion.footer>
-       </div>
-     </section>
-   );
- };
- 
- export default ContactSection;
+import { motion } from 'framer-motion';
+import { useInView } from 'framer-motion';
+import { useRef, useState } from 'react';
+import { Send, Mail, Phone, MapPin, Instagram, CheckCircle } from 'lucide-react';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { z } from 'zod';
+import { useToast } from '@/hooks/use-toast';
+
+const contactSchema = z.object({
+  name: z.string().trim().min(2, 'El nombre debe tener al menos 2 caracteres').max(100),
+  company: z.string().trim().min(2, 'El nombre de la empresa es requerido').max(100),
+  email: z.string().trim().email('Correo electrónico inválido').max(255),
+  phone: z.string().optional(),
+  industry: z.string().optional(),
+  message: z.string().trim().min(10, 'El mensaje debe tener al menos 10 caracteres').max(1000),
+});
+
+type ContactFormData = z.infer<typeof contactSchema>;
+
+const industries = [
+  'Selecciona tu industria',
+  'Clínica / Consultorio Médico',
+  'Inmobiliaria',
+  'Spa / Centro de Estética',
+  'Restaurante / Hostelería',
+  'Gimnasio / Fitness',
+  'Asesoría Legal',
+  'Agencia de Marketing',
+  'Otro',
+];
+
+const ContactSection = () => {
+  const ref = useRef(null);
+  const isInView = useInView(ref, { once: true, margin: '-100px' });
+  const [isSuccess, setIsSuccess] = useState(false);
+  const { toast } = useToast();
+
+  const {
+    register,
+    handleSubmit,
+    reset,
+    formState: { errors },
+  } = useForm<ContactFormData>({
+    resolver: zodResolver(contactSchema),
+  });
+
+  const onSubmit = (data: ContactFormData) => {
+    const lines = [
+      'Hola, quiero solicitar una consultoría gratuita.',
+      '',
+      `Nombre: ${data.name}`,
+      `Empresa: ${data.company}`,
+      `Email: ${data.email}`,
+    ];
+    if (data.phone) lines.push(`Teléfono: ${data.phone}`);
+    if (data.industry) lines.push(`Industria: ${data.industry}`);
+    lines.push('', `Mensaje: ${data.message}`);
+
+    const message = encodeURIComponent(lines.join('\n'));
+    window.open(`https://wa.me/573219670853?text=${message}`, '_blank');
+
+    toast({
+      title: '¡Redirigido a WhatsApp!',
+      description: 'Completa el envío del mensaje en WhatsApp.',
+    });
+
+    reset();
+    setIsSuccess(true);
+    setTimeout(() => setIsSuccess(false), 3000);
+  };
+
+  return (
+    <section id="contacto" className="py-24 lg:py-32 relative overflow-hidden">
+      {/* Background */}
+      <div className="absolute inset-0">
+        <div 
+          className="absolute top-0 right-0 w-[600px] h-[600px] rounded-full blur-3xl opacity-15"
+          style={{
+            background: 'radial-gradient(circle, hsl(var(--valhora-purple) / 0.4) 0%, transparent 70%)',
+          }}
+        />
+        <div 
+          className="absolute bottom-0 left-0 w-[500px] h-[500px] rounded-full blur-3xl opacity-15"
+          style={{
+            background: 'radial-gradient(circle, hsl(var(--valhora-blue) / 0.4) 0%, transparent 70%)',
+          }}
+        />
+      </div>
+
+      <div className="section-container relative z-10" ref={ref}>
+        {/* Section Header */}
+        <motion.div
+          initial={{ opacity: 0, y: 30 }}
+          animate={isInView ? { opacity: 1, y: 0 } : {}}
+          transition={{ duration: 0.6 }}
+          className="text-center max-w-3xl mx-auto mb-16"
+        >
+          <h2 className="text-2xl md:text-3xl lg:text-4xl font-bold mb-6">
+            <span className="text-foreground">Solicita tu </span>
+            <span className="text-gradient">Consultoría Gratuita</span>
+          </h2>
+          <p className="text-lg text-muted-foreground">
+            Cuéntanos sobre tu negocio y te ayudaremos a crear la página web perfecta
+          </p>
+        </motion.div>
+
+        <div className="grid lg:grid-cols-5 gap-8 lg:gap-12">
+          {/* Form */}
+          <motion.div
+            initial={{ opacity: 0, x: -30 }}
+            animate={isInView ? { opacity: 1, x: 0 } : {}}
+            transition={{ duration: 0.6, delay: 0.2 }}
+            className="lg:col-span-3"
+          >
+            <div className="glass rounded-3xl p-6 lg:p-10">
+              <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
+                <div className="grid md:grid-cols-2 gap-6">
+                  {/* Name */}
+                  <div>
+                    <label className="block text-sm font-medium text-foreground mb-2">
+                      Nombre completo *
+                    </label>
+                    <input
+                      {...register('name')}
+                      type="text"
+                      placeholder="Tu nombre"
+                      className="w-full input-glass rounded-xl px-4 py-3 text-foreground placeholder:text-muted-foreground"
+                    />
+                    {errors.name && (
+                      <p className="text-red-400 text-sm mt-1">{errors.name.message}</p>
+                    )}
+                  </div>
+
+                  {/* Company */}
+                  <div>
+                    <label className="block text-sm font-medium text-foreground mb-2">
+                      Empresa *
+                    </label>
+                    <input
+                      {...register('company')}
+                      type="text"
+                      placeholder="Nombre de tu empresa"
+                      className="w-full input-glass rounded-xl px-4 py-3 text-foreground placeholder:text-muted-foreground"
+                    />
+                    {errors.company && (
+                      <p className="text-red-400 text-sm mt-1">{errors.company.message}</p>
+                    )}
+                  </div>
+                </div>
+
+                <div className="grid md:grid-cols-2 gap-6">
+                  {/* Email */}
+                  <div>
+                    <label className="block text-sm font-medium text-foreground mb-2">
+                      Email corporativo *
+                    </label>
+                    <input
+                      {...register('email')}
+                      type="email"
+                      placeholder="tu@empresa.com"
+                      className="w-full input-glass rounded-xl px-4 py-3 text-foreground placeholder:text-muted-foreground"
+                    />
+                    {errors.email && (
+                      <p className="text-red-400 text-sm mt-1">{errors.email.message}</p>
+                    )}
+                  </div>
+
+                  {/* Phone */}
+                  <div>
+                    <label className="block text-sm font-medium text-foreground mb-2">
+                      Teléfono
+                    </label>
+                    <input
+                      {...register('phone')}
+                      type="tel"
+                      placeholder="+57 300 123 4567"
+                      className="w-full input-glass rounded-xl px-4 py-3 text-foreground placeholder:text-muted-foreground"
+                    />
+                  </div>
+                </div>
+
+                {/* Industry */}
+                <div>
+                  <label className="block text-sm font-medium text-foreground mb-2">
+                    Industria / Sector
+                  </label>
+                  <select
+                    {...register('industry')}
+                    className="w-full input-glass rounded-xl px-4 py-3 text-foreground bg-transparent appearance-none cursor-pointer"
+                  >
+                    {industries.map((industry) => (
+                      <option 
+                        key={industry} 
+                        value={industry === 'Selecciona tu industria' ? '' : industry}
+                        className="bg-valhora-navy text-foreground"
+                      >
+                        {industry}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                {/* Message */}
+                <div>
+                  <label className="block text-sm font-medium text-foreground mb-2">
+                    ¿Qué necesitas para tu negocio? *
+                  </label>
+                  <textarea
+                    {...register('message')}
+                    rows={4}
+                    placeholder="Cuéntanos sobre tu negocio y qué tipo de página web necesitas..."
+                    className="w-full input-glass rounded-xl px-4 py-3 text-foreground placeholder:text-muted-foreground resize-none"
+                  />
+                  {errors.message && (
+                    <p className="text-red-400 text-sm mt-1">{errors.message.message}</p>
+                  )}
+                </div>
+
+                {/* Submit Button */}
+                <motion.button
+                  type="submit"
+                  disabled={isSuccess}
+                  className="w-full btn-gradient py-4 rounded-xl text-base font-semibold flex items-center justify-center gap-2 disabled:opacity-70"
+                  whileHover={{ scale: 1.02 }}
+                  whileTap={{ scale: 0.98 }}
+                >
+                  {isSuccess ? (
+                    <>
+                      <CheckCircle className="w-5 h-5" />
+                      ¡Redirigido a WhatsApp!
+                    </>
+                  ) : (
+                    <>
+                      <Send className="w-5 h-5" />
+                      Solicitar Consultoría Gratuita
+                    </>
+                  )}
+                </motion.button>
+              </form>
+            </div>
+          </motion.div>
+
+          {/* Contact Info */}
+          <motion.div
+            initial={{ opacity: 0, x: 30 }}
+            animate={isInView ? { opacity: 1, x: 0 } : {}}
+            transition={{ duration: 0.6, delay: 0.3 }}
+            className="lg:col-span-2"
+          >
+            <div className="glass rounded-3xl p-6 lg:p-8 h-full flex flex-col">
+              <h3 className="text-2xl font-bold text-foreground mb-6">
+                Información de Contacto
+              </h3>
+
+              <div className="space-y-6 flex-1">
+                <div className="flex items-start gap-4">
+                  <div className="w-10 h-10 rounded-xl bg-gradient-valhora flex items-center justify-center shrink-0">
+                    <Mail className="w-5 h-5 text-white" />
+                  </div>
+                  <div>
+                    <p className="font-medium text-foreground">Email</p>
+                    <a href="mailto:valhora.ia@gmail.com" className="text-muted-foreground hover:text-valhora-light-purple transition-colors">
+                      valhora.ia@gmail.com
+                    </a>
+                  </div>
+                </div>
+
+                <div className="flex items-start gap-4">
+                  <div className="w-10 h-10 rounded-xl bg-gradient-valhora flex items-center justify-center shrink-0">
+                    <Phone className="w-5 h-5 text-white" />
+                  </div>
+                  <div>
+                    <p className="font-medium text-foreground">WhatsApp</p>
+                    <a href="https://wa.me/573219670853" target="_blank" rel="noopener noreferrer" className="text-muted-foreground hover:text-valhora-light-purple transition-colors">
+                      +57 321 967 0853
+                    </a>
+                  </div>
+                </div>
+
+                <div className="flex items-start gap-4">
+                  <div className="w-10 h-10 rounded-xl bg-gradient-valhora flex items-center justify-center shrink-0">
+                    <MapPin className="w-5 h-5 text-white" />
+                  </div>
+                  <div>
+                    <p className="font-medium text-foreground">Ubicación</p>
+                    <p className="text-muted-foreground">
+                      Bogotá, Colombia
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              {/* Social Links */}
+              <div className="mt-8 pt-6 border-t border-border/30">
+                <p className="text-sm font-medium text-foreground mb-4">Síguenos</p>
+                <div className="flex gap-3">
+                  <motion.a
+                    href="https://www.instagram.com/valhoracol/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="w-10 h-10 rounded-xl glass-light flex items-center justify-center hover:bg-valhora-purple/20 transition-colors"
+                    whileHover={{ scale: 1.1 }}
+                    whileTap={{ scale: 0.95 }}
+                  >
+                    <Instagram className="w-5 h-5 text-valhora-light-purple" />
+                  </motion.a>
+                </div>
+              </div>
+
+              {/* Office Hours */}
+              <div className="mt-6 p-4 glass-light rounded-xl">
+                <p className="text-sm font-medium text-foreground mb-1">Horario de Atención</p>
+                <p className="text-sm text-muted-foreground">Lunes a Viernes: 8:00 AM - 6:00 PM</p>
+                <p className="text-sm text-muted-foreground">Sábados: 9:00 AM - 1:00 PM</p>
+              </div>
+            </div>
+          </motion.div>
+        </div>
+      </div>
+    </section>
+  );
+};
+
+export default ContactSection;

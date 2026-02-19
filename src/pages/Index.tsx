@@ -1,21 +1,33 @@
 import Navbar from '@/components/Navbar';
-import AnimatedBackground from '@/components/AnimatedBackground';
 import HeroSection from '@/components/HeroSection';
-import MethodologySection from '@/components/MethodologySection';
-import ServicesSection from '@/components/ServicesSection';
+import HowItWorksSection from '@/components/HowItWorksSection';
+import EmployeesSection from '@/components/EmployeesSection';
+import ProjectsSection from '@/components/ProjectsSection';
+import CoverageSection from '@/components/CoverageSection';
+import FAQSection from '@/components/FAQSection';
+import BlogPreviewSection from '@/components/BlogPreviewSection';
 import ContactSection from '@/components/ContactSection';
+import Footer from '@/components/Footer';
+import WhatsAppButton from '@/components/WhatsAppButton';
+import SEOSchema from '@/components/SEOSchema';
 
 const Index = () => {
   return (
-    <div className="relative min-h-screen bg-background overflow-x-hidden">
-      <AnimatedBackground />
+    <div className="min-h-screen bg-background overflow-x-hidden">
+      <SEOSchema />
       <Navbar />
       <main>
         <HeroSection />
-        <MethodologySection />
-        <ServicesSection />
+        <HowItWorksSection />
+        <EmployeesSection />
+        <ProjectsSection />
+        <CoverageSection />
+        <FAQSection />
+        <BlogPreviewSection />
         <ContactSection />
       </main>
+      <Footer />
+      <WhatsAppButton />
     </div>
   );
 };
