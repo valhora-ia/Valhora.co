@@ -10,6 +10,7 @@ import ContactSection from '@/components/ContactSection';
 import Footer from '@/components/Footer';
 import WhatsAppButton from '@/components/WhatsAppButton';
 import SEOSchema from '@/components/SEOSchema';
+import AIChatbot from '@/components/AIChatbot';
 
 const Index = () => {
   return (
@@ -28,6 +29,7 @@ const Index = () => {
       </main>
       <Footer />
       <WhatsAppButton />
+      <AIChatbot />
     </div>
   );
 };
