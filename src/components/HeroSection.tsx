@@ -220,6 +220,7 @@ const HeroSection = () => {
         <button
           onClick={() => scrollToSection('#nosotros')}
           className="text-muted-foreground hover:text-foreground transition-colors"
+          aria-label="Desplazarse a la siguiente sección"
         >
           <ChevronDown className="w-8 h-8" />
         </button>
