@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { MessageCircle, X, Send, Bot, User } from 'lucide-react';
+import { X, Send, User } from 'lucide-react';
+import valhoraIcon from '@/assets/valhora-icon.png';
 import ReactMarkdown from 'react-markdown';
 
 type Msg = { role: 'user' | 'assistant'; content: string };
@@ -10,7 +11,7 @@ const CHAT_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/chat`;
 const AIChatbot = () => {
   const [isOpen, setIsOpen] = useState(false);
   const [messages, setMessages] = useState<Msg[]>([
-    { role: 'assistant', content: '¡Hola! 👋 Soy el asistente virtual de Valhora. ¿En qué puedo ayudarte hoy?' },
+    { role: 'assistant', content: '¡Hola! 👋 Soy **VAL**, el asistente virtual de Valhora. ¿En qué puedo ayudarte hoy?' },
   ]);
   const [input, setInput] = useState('');
   const [isLoading, setIsLoading] = useState(false);
@@ -112,10 +113,10 @@ const AIChatbot = () => {
             whileHover={{ scale: 1.1 }}
             whileTap={{ scale: 0.9 }}
             onClick={() => setIsOpen(true)}
-            className="fixed bottom-24 right-6 z-50 w-14 h-14 rounded-full btn-gradient flex items-center justify-center shadow-lg"
+            className="fixed bottom-24 right-6 z-50 w-14 h-14 rounded-full bg-valhora-navy-dark/90 border border-valhora-purple/30 flex items-center justify-center shadow-lg"
             aria-label="Abrir chat de IA"
           >
-            <Bot size={24} className="text-foreground" />
+            <img src={valhoraIcon} alt="VAL - Asistente IA" className="w-8 h-8 object-contain" />
           </motion.button>
         )}
       </AnimatePresence>
@@ -133,8 +134,8 @@ const AIChatbot = () => {
             {/* Header */}
             <div className="flex items-center justify-between px-4 py-3 border-b border-border/20 bg-gradient-valhora">
               <div className="flex items-center gap-2">
-                <Bot size={20} className="text-foreground" />
-                <span className="font-semibold text-sm text-foreground">Valhora AI</span>
+                <img src={valhoraIcon} alt="VAL" className="w-5 h-5 object-contain" />
+                <span className="font-semibold text-sm text-foreground">VAL</span>
                 <span className="w-2 h-2 rounded-full bg-accent animate-pulse" />
               </div>
               <button onClick={() => setIsOpen(false)} className="text-foreground/70 hover:text-foreground transition-colors">
@@ -148,7 +149,7 @@ const AIChatbot = () => {
                 <div key={i} className={`flex gap-2 ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}>
                   {msg.role === 'assistant' && (
                     <div className="w-7 h-7 rounded-full bg-primary/20 flex items-center justify-center shrink-0 mt-0.5">
-                      <Bot size={14} className="text-primary" />
+                      <img src={valhoraIcon} alt="VAL" className="w-4 h-4 object-contain" />
                     </div>
                   )}
                   <div
@@ -174,9 +175,9 @@ const AIChatbot = () => {
                 </div>
               ))}
               {isLoading && messages[messages.length - 1]?.role === 'user' && (
-                <div className="flex gap-2 justify-start">
-                  <div className="w-7 h-7 rounded-full bg-primary/20 flex items-center justify-center shrink-0">
-                    <Bot size={14} className="text-primary" />
+                  <div className="flex gap-2 justify-start">
+                    <div className="w-7 h-7 rounded-full bg-primary/20 flex items-center justify-center shrink-0">
+                      <img src={valhoraIcon} alt="VAL" className="w-4 h-4 object-contain" />
                   </div>
                   <div className="bg-muted/60 rounded-xl px-4 py-3 rounded-bl-sm">
                     <div className="flex gap-1">
