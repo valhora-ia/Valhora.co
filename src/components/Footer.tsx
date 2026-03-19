@@ -1,5 +1,6 @@
 import { motion } from 'framer-motion';
 import { Instagram, Mail } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 import valhoraIcon from '@/assets/valhora-icon.png';
 import valhoraTextLogo from '@/assets/valhora-text-logo.png';
 
@@ -18,6 +19,8 @@ const footerLinks = {
 };
 
 const Footer = () => {
+  const navigate = useNavigate();
+
   const scrollToSection = (href: string) => {
     if (href.startsWith('#')) {
       const element = document.querySelector(href);
@@ -40,10 +43,10 @@ const Footer = () => {
           {/* Brand */}
           <div className="lg:col-span-2">
             <motion.a
-              href="#inicio"
+              href="/login"
               onClick={(e) => {
                 e.preventDefault();
-                scrollToSection('#inicio');
+                navigate('/login');
               }}
               className="flex items-center gap-3 mb-4 cursor-pointer w-fit"
               whileHover={{ scale: 1.02 }}

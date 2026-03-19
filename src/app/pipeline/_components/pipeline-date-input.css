@@ -1,0 +1,17 @@
+.pipeline-date-input {
+  color-scheme: dark;
+}
+
+.pipeline-date-input::-webkit-calendar-picker-indicator {
+  cursor: pointer;
+  opacity: 1;
+  filter: invert(1) brightness(2.2) contrast(2.2);
+}
+
+.pipeline-date-input::-webkit-datetime-edit,
+.pipeline-date-input::-webkit-datetime-edit-text,
+.pipeline-date-input::-webkit-datetime-edit-month-field,
+.pipeline-date-input::-webkit-datetime-edit-day-field,
+.pipeline-date-input::-webkit-datetime-edit-year-field {
+  color: hsl(var(--foreground));
+}
