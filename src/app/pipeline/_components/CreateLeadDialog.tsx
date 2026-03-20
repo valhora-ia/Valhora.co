@@ -229,7 +229,7 @@ export function CreateLeadDialog({ open, onOpenChange, existingLeads, onCreate, 
       return true;
     }
 
-    return draft.nombreNegocio.trim().length >= 2 && SELLER_OPTIONS.includes(draft.vendedor);
+    return draft.nombreNegocio.trim().length >= 2 && (SELLER_OPTIONS as readonly string[]).includes(draft.vendedor);
   }, [step, draft.nombreNegocio, draft.vendedor]);
 
   const handleNext = () => {
