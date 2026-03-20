@@ -175,7 +175,7 @@ function compareProjectDraft(current: PipelineProject, draft: Partial<PipelinePr
 
   for (const key of keys) {
     if (draft[key] !== undefined && draft[key] !== current[key as keyof PipelineProject]) {
-      patch[key] = draft[key] as ProjectUpdateInput[typeof key];
+      (patch as any)[key] = draft[key];
     }
   }
 
