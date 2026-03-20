@@ -14,27 +14,386 @@ export type Database = {
   }
   public: {
     Tables: {
-      valhorafounders: {
+      pipeline_activity: {
         Row: {
-          clave: string | null
-          nombre: string | null
+          action: string
+          created_at: string
+          entity_id: string
+          entity_type: string
+          field_name: string | null
+          id: string
+          new_value: string | null
+          old_value: string | null
+          owner_user_id: string
         }
         Insert: {
-          clave?: string | null
-          nombre?: string | null
+          action: string
+          created_at?: string
+          entity_id: string
+          entity_type: string
+          field_name?: string | null
+          id?: string
+          new_value?: string | null
+          old_value?: string | null
+          owner_user_id: string
         }
         Update: {
-          clave?: string | null
-          nombre?: string | null
+          action?: string
+          created_at?: string
+          entity_id?: string
+          entity_type?: string
+          field_name?: string | null
+          id?: string
+          new_value?: string | null
+          old_value?: string | null
+          owner_user_id?: string
         }
         Relationships: []
+      }
+      pipeline_leads: {
+        Row: {
+          ciudad: string | null
+          contacto: string | null
+          created_at: string
+          email: string | null
+          estado: string
+          fechas_clave: string | null
+          fuente_lead: string | null
+          id: string
+          instagram: string | null
+          metodo_pago: string | null
+          monto_pagado: number
+          nombre_negocio: string
+          notes: string
+          owner_user_id: string
+          pago_inicial_recibido: boolean
+          pais: string | null
+          prioridad: string
+          probabilidad: number
+          proxima_accion: string | null
+          telefono: string | null
+          ticket_estimado: number | null
+          ticket_final: number | null
+          ultimo_contacto: string | null
+          updated_at: string
+          vendedor: string | null
+        }
+        Insert: {
+          ciudad?: string | null
+          contacto?: string | null
+          created_at?: string
+          email?: string | null
+          estado: string
+          fechas_clave?: string | null
+          fuente_lead?: string | null
+          id?: string
+          instagram?: string | null
+          metodo_pago?: string | null
+          monto_pagado?: number
+          nombre_negocio: string
+          notes?: string
+          owner_user_id: string
+          pago_inicial_recibido?: boolean
+          pais?: string | null
+          prioridad?: string
+          probabilidad?: number
+          proxima_accion?: string | null
+          telefono?: string | null
+          ticket_estimado?: number | null
+          ticket_final?: number | null
+          ultimo_contacto?: string | null
+          updated_at?: string
+          vendedor?: string | null
+        }
+        Update: {
+          ciudad?: string | null
+          contacto?: string | null
+          created_at?: string
+          email?: string | null
+          estado?: string
+          fechas_clave?: string | null
+          fuente_lead?: string | null
+          id?: string
+          instagram?: string | null
+          metodo_pago?: string | null
+          monto_pagado?: number
+          nombre_negocio?: string
+          notes?: string
+          owner_user_id?: string
+          pago_inicial_recibido?: boolean
+          pais?: string | null
+          prioridad?: string
+          probabilidad?: number
+          proxima_accion?: string | null
+          telefono?: string | null
+          ticket_estimado?: number | null
+          ticket_final?: number | null
+          ultimo_contacto?: string | null
+          updated_at?: string
+          vendedor?: string | null
+        }
+        Relationships: []
+      }
+      pipeline_post_delivery: {
+        Row: {
+          acepto_mantenimiento: boolean
+          cliente: string
+          created_at: string
+          fecha_entrega: string | null
+          fecha_follow_up: string | null
+          id: string
+          lead_id: string
+          ofrecio_mantenimiento: boolean
+          owner_user_id: string
+          resultado: string | null
+          updated_at: string
+        }
+        Insert: {
+          acepto_mantenimiento?: boolean
+          cliente: string
+          created_at?: string
+          fecha_entrega?: string | null
+          fecha_follow_up?: string | null
+          id?: string
+          lead_id: string
+          ofrecio_mantenimiento?: boolean
+          owner_user_id: string
+          resultado?: string | null
+          updated_at?: string
+        }
+        Update: {
+          acepto_mantenimiento?: boolean
+          cliente?: string
+          created_at?: string
+          fecha_entrega?: string | null
+          fecha_follow_up?: string | null
+          id?: string
+          lead_id?: string
+          ofrecio_mantenimiento?: boolean
+          owner_user_id?: string
+          resultado?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pipeline_post_delivery_lead_id_fkey"
+            columns: ["lead_id"]
+            isOneToOne: true
+            referencedRelation: "pipeline_leads"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      pipeline_projects: {
+        Row: {
+          cliente: string
+          created_at: string
+          desarrollador_asignado: string | null
+          estado_produccion: string
+          fecha_entrega_estimada: string | null
+          fecha_inicio: string | null
+          github_url: string | null
+          id: string
+          lead_id: string
+          lovable_url: string | null
+          owner_user_id: string
+          pago_final_recibido: boolean
+          pais: string | null
+          updated_at: string
+        }
+        Insert: {
+          cliente: string
+          created_at?: string
+          desarrollador_asignado?: string | null
+          estado_produccion?: string
+          fecha_entrega_estimada?: string | null
+          fecha_inicio?: string | null
+          github_url?: string | null
+          id?: string
+          lead_id: string
+          lovable_url?: string | null
+          owner_user_id: string
+          pago_final_recibido?: boolean
+          pais?: string | null
+          updated_at?: string
+        }
+        Update: {
+          cliente?: string
+          created_at?: string
+          desarrollador_asignado?: string | null
+          estado_produccion?: string
+          fecha_entrega_estimada?: string | null
+          fecha_inicio?: string | null
+          github_url?: string | null
+          id?: string
+          lead_id?: string
+          lovable_url?: string | null
+          owner_user_id?: string
+          pago_final_recibido?: boolean
+          pais?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pipeline_projects_lead_id_fkey"
+            columns: ["lead_id"]
+            isOneToOne: true
+            referencedRelation: "pipeline_leads"
+            referencedColumns: ["id"]
+          },
+        ]
       }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      pipeline_bulk_update_leads: {
+        Args: { input_data?: Json; p_action: string; p_lead_ids: string[] }
+        Returns: number
+      }
+      pipeline_create_lead: {
+        Args: { input_data: Json }
+        Returns: {
+          ciudad: string | null
+          contacto: string | null
+          created_at: string
+          email: string | null
+          estado: string
+          fechas_clave: string | null
+          fuente_lead: string | null
+          id: string
+          instagram: string | null
+          metodo_pago: string | null
+          monto_pagado: number
+          nombre_negocio: string
+          notes: string
+          owner_user_id: string
+          pago_inicial_recibido: boolean
+          pais: string | null
+          prioridad: string
+          probabilidad: number
+          proxima_accion: string | null
+          telefono: string | null
+          ticket_estimado: number | null
+          ticket_final: number | null
+          ultimo_contacto: string | null
+          updated_at: string
+          vendedor: string | null
+        }
+        SetofOptions: {
+          from: "*"
+          to: "pipeline_leads"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      pipeline_is_allowed_user: { Args: never; Returns: boolean }
+      pipeline_log_activity: {
+        Args: {
+          p_action: string
+          p_entity_id: string
+          p_entity_type: string
+          p_field_name?: string
+          p_new_value?: string
+          p_old_value?: string
+          p_owner_user_id: string
+        }
+        Returns: undefined
+      }
+      pipeline_sync_post_delivery_for_project: {
+        Args: {
+          p_project: Database["public"]["Tables"]["pipeline_projects"]["Row"]
+        }
+        Returns: undefined
+      }
+      pipeline_sync_project_for_won_lead: {
+        Args: { p_lead: Database["public"]["Tables"]["pipeline_leads"]["Row"] }
+        Returns: undefined
+      }
+      pipeline_update_lead: {
+        Args: { input_data: Json; p_lead_id: string }
+        Returns: {
+          ciudad: string | null
+          contacto: string | null
+          created_at: string
+          email: string | null
+          estado: string
+          fechas_clave: string | null
+          fuente_lead: string | null
+          id: string
+          instagram: string | null
+          metodo_pago: string | null
+          monto_pagado: number
+          nombre_negocio: string
+          notes: string
+          owner_user_id: string
+          pago_inicial_recibido: boolean
+          pais: string | null
+          prioridad: string
+          probabilidad: number
+          proxima_accion: string | null
+          telefono: string | null
+          ticket_estimado: number | null
+          ticket_final: number | null
+          ultimo_contacto: string | null
+          updated_at: string
+          vendedor: string | null
+        }
+        SetofOptions: {
+          from: "*"
+          to: "pipeline_leads"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      pipeline_update_post_delivery: {
+        Args: { input_data: Json; p_post_delivery_id: string }
+        Returns: {
+          acepto_mantenimiento: boolean
+          cliente: string
+          created_at: string
+          fecha_entrega: string | null
+          fecha_follow_up: string | null
+          id: string
+          lead_id: string
+          ofrecio_mantenimiento: boolean
+          owner_user_id: string
+          resultado: string | null
+          updated_at: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "pipeline_post_delivery"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      pipeline_update_project: {
+        Args: { input_data: Json; p_project_id: string }
+        Returns: {
+          cliente: string
+          created_at: string
+          desarrollador_asignado: string | null
+          estado_produccion: string
+          fecha_entrega_estimada: string | null
+          fecha_inicio: string | null
+          github_url: string | null
+          id: string
+          lead_id: string
+          lovable_url: string | null
+          owner_user_id: string
+          pago_final_recibido: boolean
+          pais: string | null
+          updated_at: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "pipeline_projects"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
     }
     Enums: {
       [_ in never]: never
