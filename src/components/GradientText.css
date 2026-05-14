@@ -6,10 +6,10 @@
   justify-content: center;
   font-weight: inherit;
   border-radius: 1.25rem;
-  backdrop-filter: blur(10px);
   transition: box-shadow 0.5s ease-out;
-  overflow: hidden;
   vertical-align: baseline;
+  line-height: inherit;
+  padding-bottom: 0.15em;
 }
 
 .animated-gradient-text.with-border {
