@@ -1,0 +1,18 @@
+# VALHORA
+
+> Diseño de páginas web inteligentes con inteligencia artificial en Bogotá, Colombia. Creamos sitios optimizados para convertir visitantes en clientes.
+
+VALHORA es una agencia colombiana especializada en diseño web con IA, marketing digital y estrategias de conversión. Trabajamos de forma remota con empresas en toda Colombia.
+
+## Pages
+
+- [Inicio](/): Servicios de diseño web con IA, casos de éxito, cobertura y consultoría gratuita.
+- [Blog](/blog): Artículos sobre diseño web con IA, marketing digital y crecimiento de negocios.
+
+## Blog
+
+- [5 Razones para Crear tu Página Web con IA en 2026](/blog/5-razones-pagina-web-ia-2026): Por qué la IA es clave para una web que convierte.
+- [Cómo una Página Web Optimizada Puede Duplicar tus Clientes](/blog/pagina-web-optimizada-duplicar-clientes): Estrategias de diseño y contenido para generar leads.
+- [Guía de Marketing Digital para Negocios en Bogotá](/blog/guia-marketing-digital-bogota): SEO local, redes sociales y Google My Business.
+- [Diseño Web para Clínicas y Consultorios](/blog/diseno-web-clinicas-consultorios): Web profesional para profesionales de la salud.
+- [Por Qué tu Restaurante Necesita una Página Web Profesional](/blog/restaurante-pagina-web-profesional): Menú digital, reservas y SEO para restaurantes.

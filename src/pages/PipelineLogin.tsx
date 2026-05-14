@@ -12,6 +12,7 @@ import {
   isAllowedPipelineEmail,
   resolvePipelineEmail,
 } from "@/app/pipeline/_lib/security";
+import { useSEO } from "@/lib/seo";
 
 const MAX_ATTEMPTS = 5;
 const LOCKOUT_MS = 60_000;
@@ -63,6 +64,12 @@ function writeRateState(state: LoginRateState) {
 }
 
 const PipelineLogin = () => {
+  useSEO({
+    title: "Acceso | VALHORA Pipeline",
+    description: "Acceso restringido al panel interno de gestión de pipeline de VALHORA. Solo usuarios autorizados.",
+    path: "/login",
+    ogType: "website",
+  });
   const navigate = useNavigate();
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");

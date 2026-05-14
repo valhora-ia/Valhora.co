@@ -48,14 +48,15 @@ export const blogPosts = [
   },
 ];
 
+import { useSEO } from '@/lib/seo';
+
 const Blog = () => {
-  useEffect(() => {
-    document.title = 'Blog | VALHORA - Diseño Web con IA en Bogotá';
-    const meta = document.querySelector('meta[name="description"]');
-    if (meta) {
-      meta.setAttribute('content', 'Artículos sobre diseño web con inteligencia artificial, marketing digital y estrategias de conversión para negocios en Colombia.');
-    }
-  }, []);
+  useSEO({
+    title: 'Blog | VALHORA - Diseño Web con IA en Bogotá',
+    description: 'Artículos sobre diseño web con inteligencia artificial, marketing digital y estrategias de conversión para negocios en Colombia.',
+    path: '/blog',
+    ogType: 'website',
+  });
 
   return (
     <div className="min-h-screen bg-background overflow-x-hidden">
