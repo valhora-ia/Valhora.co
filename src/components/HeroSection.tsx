@@ -15,33 +15,35 @@ const HeroSection = () => {
   return (
     <section
       id="inicio"
-      className="relative min-h-screen flex items-center justify-center overflow-hidden pt-28 pb-24 lg:pt-32 lg:pb-28"
+      className="relative min-h-[100svh] flex items-center justify-center overflow-hidden pt-24 pb-20 sm:pt-28 sm:pb-24 lg:pt-32 lg:pb-28"
     >
-      {/* Full-bleed MagicRings background */}
+      {/* Full-bleed MagicRings background — scaled up on mobile so content always sits inside the rings */}
       <div className="absolute inset-0 pointer-events-none z-0">
-        <MagicRings
-          color="#c084d3"
-          colorTwo="#6e72d6"
-          ringCount={6}
-          speed={0.85}
-          attenuation={8}
-          lineThickness={2}
-          baseRadius={0.28}
-          radiusStep={0.09}
-          scaleRate={0.12}
-          opacity={0.85}
-          noiseAmount={0.06}
-          ringGap={1.5}
-          fadeIn={0.7}
-          fadeOut={0.5}
-          parallax={0}
-        />
+        <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[170vw] h-[170vw] sm:w-full sm:h-full sm:static sm:translate-x-0 sm:translate-y-0">
+          <MagicRings
+            color="#c084d3"
+            colorTwo="#6e72d6"
+            ringCount={6}
+            speed={0.85}
+            attenuation={8}
+            lineThickness={2}
+            baseRadius={0.28}
+            radiusStep={0.09}
+            scaleRate={0.12}
+            opacity={0.85}
+            noiseAmount={0.06}
+            ringGap={1.5}
+            fadeIn={0.7}
+            fadeOut={0.5}
+            parallax={0}
+          />
+        </div>
         {/* Soft edge vignette so rings blend into the page */}
         <div
           className="absolute inset-0"
           style={{
             background:
-              'radial-gradient(ellipse at center, transparent 40%, hsl(var(--background) / 0.85) 100%)',
+              'radial-gradient(ellipse at center, transparent 45%, hsl(var(--background) / 0.9) 100%)',
           }}
         />
       </div>
@@ -85,7 +87,7 @@ const HeroSection = () => {
               loading="eager"
               width={320}
               height={320}
-              className="relative w-32 h-32 sm:w-48 sm:h-48 lg:w-64 lg:h-64 object-contain drop-shadow-2xl"
+              className="relative w-28 h-28 sm:w-44 sm:h-44 lg:w-60 lg:h-60 object-contain drop-shadow-2xl"
               animate={{ y: [0, -6, 0] }}
               transition={{ duration: 6, repeat: Infinity, ease: 'easeInOut' }}
             />
@@ -96,7 +98,7 @@ const HeroSection = () => {
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, delay: 0.3 }}
-            className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl xl:text-6xl font-bold leading-[1.25] tracking-tight max-w-4xl px-2"
+            className="text-[1.35rem] xs:text-2xl sm:text-3xl md:text-4xl lg:text-5xl xl:text-6xl font-bold leading-[1.25] tracking-tight max-w-4xl px-2 break-words [text-wrap:balance]"
           >
             <span className="text-foreground">Diseño de Páginas Web con </span>
             <GradientText>Inteligencia Artificial</GradientText>
