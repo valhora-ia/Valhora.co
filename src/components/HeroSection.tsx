@@ -13,9 +13,41 @@ const HeroSection = () => {
   };
 
   return (
-    <section id="inicio" className="relative min-h-screen flex items-center justify-center overflow-hidden pt-24 lg:pt-0">
+    <section
+      id="inicio"
+      className="relative min-h-screen flex items-center justify-center overflow-hidden pt-28 pb-24 lg:pt-32 lg:pb-28"
+    >
+      {/* Full-bleed MagicRings background */}
+      <div className="absolute inset-0 pointer-events-none z-0">
+        <MagicRings
+          color="#c084d3"
+          colorTwo="#6e72d6"
+          ringCount={6}
+          speed={0.85}
+          attenuation={8}
+          lineThickness={2}
+          baseRadius={0.28}
+          radiusStep={0.09}
+          scaleRate={0.12}
+          opacity={0.85}
+          noiseAmount={0.06}
+          ringGap={1.5}
+          fadeIn={0.7}
+          fadeOut={0.5}
+          parallax={0}
+        />
+        {/* Soft edge vignette so rings blend into the page */}
+        <div
+          className="absolute inset-0"
+          style={{
+            background:
+              'radial-gradient(ellipse at center, transparent 40%, hsl(var(--background) / 0.85) 100%)',
+          }}
+        />
+      </div>
+
       <div className="section-container relative z-10">
-        <div className="flex flex-col items-center text-center gap-8 lg:gap-10">
+        <div className="flex flex-col items-center text-center gap-10 lg:gap-12">
           {/* Badge */}
           <motion.div
             initial={{ opacity: 0, y: 20 }}
@@ -29,42 +61,20 @@ const HeroSection = () => {
             </span>
           </motion.div>
 
-          {/* Logo with MagicRings background */}
+          {/* Centered logo (rings live in the section background) */}
           <motion.div
             initial={{ opacity: 0, scale: 0.9 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.8, delay: 0.2 }}
-            className="relative w-[320px] h-[320px] sm:w-[420px] sm:h-[420px] lg:w-[520px] lg:h-[520px] flex items-center justify-center"
+            className="relative flex items-center justify-center"
           >
-            {/* MagicRings background */}
-            <div className="absolute inset-0 pointer-events-none">
-              <MagicRings
-                color="#c084d3"
-                colorTwo="#6e72d6"
-                ringCount={6}
-                speed={0.9}
-                attenuation={9}
-                lineThickness={2}
-                baseRadius={0.32}
-                radiusStep={0.1}
-                scaleRate={0.12}
-                opacity={1}
-                noiseAmount={0.08}
-                ringGap={1.5}
-                fadeIn={0.7}
-                fadeOut={0.5}
-                parallax={0}
-              />
-            </div>
-
-            {/* Logo */}
             <motion.img
               src={valhoraIcon}
               alt="VALHORA - Diseño web inteligente con IA"
               loading="eager"
               width={320}
               height={320}
-              className="relative w-44 h-44 sm:w-56 sm:h-56 lg:w-72 lg:h-72 object-contain drop-shadow-2xl z-10"
+              className="relative w-44 h-44 sm:w-56 sm:h-56 lg:w-72 lg:h-72 object-contain drop-shadow-2xl"
               animate={{ y: [0, -10, 0] }}
               transition={{ duration: 5, repeat: Infinity, ease: 'easeInOut' }}
             />
@@ -75,7 +85,7 @@ const HeroSection = () => {
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, delay: 0.3 }}
-            className="text-3xl md:text-4xl lg:text-5xl xl:text-6xl font-bold leading-tight max-w-5xl"
+            className="text-3xl md:text-4xl lg:text-5xl xl:text-6xl font-bold leading-[1.2] max-w-5xl"
           >
             <span className="text-foreground">Diseño de Páginas Web con </span>
             <GradientText>Inteligencia Artificial en Bogotá</GradientText>
@@ -115,7 +125,7 @@ const HeroSection = () => {
 
       {/* Scroll Indicator */}
       <motion.div
-        className="absolute bottom-8 left-1/2 -translate-x-1/2"
+        className="absolute bottom-8 left-1/2 -translate-x-1/2 z-10"
         animate={{ y: [0, 10, 0] }}
         transition={{ duration: 2, repeat: Infinity, ease: 'easeInOut' }}
       >
