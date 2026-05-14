@@ -1,4 +1,5 @@
 import { motion } from 'framer-motion';
+import GradientText from '@/components/GradientText';
 import { ChevronDown, Sparkles, ArrowRight } from 'lucide-react';
 import valhoraIcon from '@/assets/valhora-icon.png';
 import valhoraTextLogo from '@/assets/valhora-text-logo.png';
@@ -100,7 +101,7 @@ const HeroSection = () => {
               className="text-3xl md:text-4xl lg:text-5xl xl:text-6xl font-bold leading-tight mb-6"
             >
               <span className="text-foreground">Diseño de Páginas Web con </span>
-              <span className="text-gradient">Inteligencia Artificial en Bogotá</span>
+              <GradientText>Inteligencia Artificial en Bogotá</GradientText>
             </motion.h1>
 
             {/* Subtitle */}

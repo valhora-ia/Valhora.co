@@ -1,4 +1,5 @@
 import { motion } from 'framer-motion';
+import GradientText from '@/components/GradientText';
 import { useInView } from 'framer-motion';
 import { useRef } from 'react';
 import { MapPin } from 'lucide-react';
@@ -27,7 +28,7 @@ const CoverageSection = () => {
         >
           <h2 className="text-2xl md:text-3xl lg:text-4xl font-bold mb-6">
             <span className="text-foreground">Dónde </span>
-            <span className="text-gradient">Trabajamos</span>
+            <GradientText>Trabajamos</GradientText>
           </h2>
           <p className="text-lg text-muted-foreground">
             Con sede en Bogotá, atendemos empresas en toda Colombia de forma remota. 

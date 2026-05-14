@@ -1,4 +1,5 @@
 import { motion } from 'framer-motion';
+import GradientText from '@/components/GradientText';
 import { ArrowRight, Calendar, Clock } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { blogPosts } from '@/pages/Blog';
@@ -21,7 +22,7 @@ const BlogPreviewSection = () => {
           </span>
           <h2 className="text-3xl md:text-4xl font-bold mb-6">
             <span className="text-foreground">Blog </span>
-            <span className="text-gradient">VALHORA</span>
+            <GradientText>VALHORA</GradientText>
           </h2>
           <p className="text-muted-foreground text-lg">
             Consejos, guías y tendencias sobre diseño web con IA y marketing digital para impulsar tu negocio en Colombia.

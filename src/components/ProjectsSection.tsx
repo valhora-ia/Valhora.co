@@ -1,4 +1,5 @@
 import { motion } from 'framer-motion';
+import GradientText from '@/components/GradientText';
 import { useInView } from 'framer-motion';
 import { useRef } from 'react';
 import { TrendingUp, Users, Globe } from 'lucide-react';
@@ -51,7 +52,7 @@ const ProjectsSection = () => {
         >
           <h2 className="text-2xl md:text-3xl lg:text-4xl font-bold mb-6">
             <span className="text-foreground">Proyectos </span>
-            <span className="text-gradient">Destacados</span>
+            <GradientText>Destacados</GradientText>
           </h2>
           <p className="text-lg text-muted-foreground">
             Resultados reales de negocios que transformaron su presencia digital con VALHORA
@@ -75,7 +76,7 @@ const ProjectsSection = () => {
               <div className="glass-light rounded-xl p-4 mb-4">
                 <p className="text-sm font-medium text-valhora-light-purple">{project.highlight}</p>
               </div>
-              <p className="text-lg font-bold text-gradient">{project.result}</p>
+              <p className="text-lg font-bold"><GradientText>{project.result}</GradientText></p>
             </motion.div>
           ))}
         </div>
