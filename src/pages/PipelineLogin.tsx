@@ -12,6 +12,7 @@ import {
   isAllowedPipelineEmail,
   resolvePipelineEmail,
 } from "@/app/pipeline/_lib/security";
+import { useSEO } from "@/lib/seo";
 
 const MAX_ATTEMPTS = 5;
 const LOCKOUT_MS = 60_000;
