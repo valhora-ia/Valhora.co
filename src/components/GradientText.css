@@ -1,18 +1,16 @@
 .animated-gradient-text {
   position: relative;
-  display: inline-flex;
-  flex-direction: row;
-  align-items: center;
-  justify-content: center;
+  display: inline;
   font-weight: inherit;
-  border-radius: 1.25rem;
-  transition: box-shadow 0.5s ease-out;
   vertical-align: baseline;
   line-height: inherit;
-  padding-bottom: 0.15em;
 }
 
 .animated-gradient-text.with-border {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 1.25rem;
   padding: 0.35rem 0.75rem;
 }
 
@@ -38,10 +36,12 @@
 }
 
 .text-content {
-  display: inline-block;
+  display: inline;
   position: relative;
   z-index: 2;
   background-clip: text;
   -webkit-background-clip: text;
   color: transparent;
+  padding-bottom: 0.18em;
+  line-height: 1.25;
 }
