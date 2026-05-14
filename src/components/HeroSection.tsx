@@ -61,13 +61,24 @@ const HeroSection = () => {
             </span>
           </motion.div>
 
-          {/* Centered logo */}
+          {/* Centered logo with subtle fade + slide entrance and gentle breathing */}
           <motion.div
-            initial={{ opacity: 0, scale: 0.9 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.8, delay: 0.2 }}
+            initial={{ opacity: 0, y: 24, scale: 0.96 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            transition={{ duration: 1.1, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}
             className="relative flex items-center justify-center"
           >
+            {/* Soft glow halo behind the logo */}
+            <motion.div
+              aria-hidden
+              className="absolute inset-0 rounded-full blur-3xl"
+              style={{
+                background:
+                  'radial-gradient(circle, hsl(var(--valhora-purple) / 0.35) 0%, transparent 65%)',
+              }}
+              animate={{ opacity: [0.55, 0.85, 0.55], scale: [0.95, 1.05, 0.95] }}
+              transition={{ duration: 6, repeat: Infinity, ease: 'easeInOut' }}
+            />
             <motion.img
               src={valhoraIcon}
               alt="VALHORA - Diseño web inteligente con IA"
@@ -75,8 +86,8 @@ const HeroSection = () => {
               width={320}
               height={320}
               className="relative w-32 h-32 sm:w-48 sm:h-48 lg:w-64 lg:h-64 object-contain drop-shadow-2xl"
-              animate={{ y: [0, -10, 0] }}
-              transition={{ duration: 5, repeat: Infinity, ease: 'easeInOut' }}
+              animate={{ y: [0, -6, 0] }}
+              transition={{ duration: 6, repeat: Infinity, ease: 'easeInOut' }}
             />
           </motion.div>
 
