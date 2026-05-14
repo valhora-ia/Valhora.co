@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import GradientText from '@/components/GradientText';
 import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Calendar, Clock } from 'lucide-react';
@@ -71,7 +72,7 @@ const Blog = () => {
           >
             <h1 className="text-3xl md:text-4xl lg:text-5xl font-bold mb-6">
               <span className="text-foreground">Blog </span>
-              <span className="text-gradient">VALHORA</span>
+              <GradientText>VALHORA</GradientText>
             </h1>
             <p className="text-lg text-muted-foreground">
               Consejos, guías y tendencias sobre diseño web con IA y marketing digital para impulsar tu negocio

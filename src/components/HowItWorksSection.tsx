@@ -1,4 +1,5 @@
 import { motion } from 'framer-motion';
+import GradientText from '@/components/GradientText';
 import { useInView } from 'framer-motion';
 import { useRef } from 'react';
 import { Search, Layout, Cpu, Settings, Rocket, Wrench } from 'lucide-react';
@@ -62,7 +63,7 @@ const HowItWorksSection = () => {
         >
           <h2 className="text-2xl md:text-3xl lg:text-4xl font-bold mb-6">
             <span className="text-foreground">NUESTRA METODOLOGÍA EN </span>
-            <span className="text-gradient">5 PASOS</span>
+            <GradientText>5 PASOS</GradientText>
           </h2>
         </motion.div>
 

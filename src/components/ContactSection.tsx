@@ -1,4 +1,5 @@
 import { motion } from 'framer-motion';
+import GradientText from '@/components/GradientText';
 import { useInView } from 'framer-motion';
 import { useRef, useState } from 'react';
 import { Send, Mail, Phone, MapPin, Instagram, CheckCircle } from 'lucide-react';
@@ -98,7 +99,7 @@ const ContactSection = () => {
         >
           <h2 className="text-2xl md:text-3xl lg:text-4xl font-bold mb-6">
             <span className="text-foreground">Solicita tu </span>
-            <span className="text-gradient">Consultoría Gratuita</span>
+            <GradientText>Consultoría Gratuita</GradientText>
           </h2>
           <p className="text-lg text-muted-foreground">
             Cuéntanos sobre tu negocio y te ayudaremos a crear la página web perfecta

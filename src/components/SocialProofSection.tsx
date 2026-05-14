@@ -1,4 +1,5 @@
 import { motion } from 'framer-motion';
+import GradientText from '@/components/GradientText';
 import { useInView } from 'framer-motion';
 import { useRef, useState, useEffect } from 'react';
 import { Star, Quote } from 'lucide-react';
@@ -99,9 +100,9 @@ const SocialProofSection = () => {
                 transition={{ duration: 0.5, delay: index * 0.1 }}
                 className="text-center"
               >
-                <div className="text-4xl md:text-5xl lg:text-6xl font-bold text-gradient mb-2">
+                <div className="text-4xl md:text-5xl lg:text-6xl font-bold mb-2"><GradientText>
                   <CountUp target={stat.value} suffix={stat.suffix} inView={isInView} />
-                </div>
+                </GradientText></div>
                 <p className="text-muted-foreground text-sm md:text-base">{stat.label}</p>
               </motion.div>
             ))}
@@ -117,7 +118,7 @@ const SocialProofSection = () => {
         >
           <h2 className="text-3xl md:text-4xl font-bold mb-4">
             <span className="text-foreground">Lo Que Dicen </span>
-            <span className="text-gradient">Nuestros Clientes</span>
+            <GradientText>Nuestros Clientes</GradientText>
           </h2>
         </motion.div>
 
