@@ -64,6 +64,12 @@ function writeRateState(state: LoginRateState) {
 }
 
 const PipelineLogin = () => {
+  useSEO({
+    title: "Acceso | VALHORA Pipeline",
+    description: "Acceso restringido al panel interno de gestión de pipeline de VALHORA. Solo usuarios autorizados.",
+    path: "/login",
+    ogType: "website",
+  });
   const navigate = useNavigate();
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
