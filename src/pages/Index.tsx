@@ -11,8 +11,15 @@ import Footer from '@/components/Footer';
 import WhatsAppButton from '@/components/WhatsAppButton';
 import SEOSchema from '@/components/SEOSchema';
 import AIChatbot from '@/components/AIChatbot';
+import { useSEO } from '@/lib/seo';
 
 const Index = () => {
+  useSEO({
+    title: 'VALHORA | Diseño Web con IA en Bogotá',
+    description: 'Creamos páginas web inteligentes con IA en Bogotá, Colombia. Diseño web optimizado para convertir visitantes en clientes. Consultoría gratuita.',
+    path: '/',
+    ogType: 'website',
+  });
   return (
     <div className="min-h-screen bg-background overflow-x-hidden">
       <SEOSchema />
