@@ -1190,12 +1190,7 @@ export function usePipelineData(
         queryClient.invalidateQueries({ queryKey: FINANCE_SETTINGS_KEY });
       })
       .catch((error) => {
-        financeBootstrapRef.current = null;
-        toast({
-          title: "No se pudo preparar Finance",
-          description: getErrorMessage(error, "Revisa la conexion con Supabase."),
-          variant: "destructive",
-        });
+        console.error("Finance bootstrap failed", error);
       });
   }, [queryClient, toast, userId]);
 
