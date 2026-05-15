@@ -1856,7 +1856,7 @@ export function usePipelineData(
         variant: "destructive",
       });
     },
-    onSuccess: (updated) => {
+    onSuccess: ({ updatedExpense, previousExpense, previousLinkedReserve }) => {
       queryClient.setQueryData<PipelineFinanceMovement[]>(
         FINANCE_MOVEMENTS_KEY,
         (current = []) => current.map((movement) => (movement.id === updatedExpense.id ? updatedExpense : movement)),
