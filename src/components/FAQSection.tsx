@@ -1,4 +1,5 @@
 import { motion } from 'framer-motion';
+import GradientText from '@/components/GradientText';
 import { useInView } from 'framer-motion';
 import { useRef } from 'react';
 import {
@@ -58,7 +59,7 @@ const FAQSection = () => {
         >
           <h2 className="text-2xl md:text-3xl lg:text-4xl font-bold mb-6">
             <span className="text-foreground">Preguntas </span>
-            <span className="text-gradient">Frecuentes</span>
+            <GradientText>Frecuentes</GradientText>
           </h2>
           <p className="text-lg text-muted-foreground">
             Resolvemos tus dudas sobre diseño web con inteligencia artificial

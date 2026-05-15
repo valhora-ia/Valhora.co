@@ -1,0 +1,47 @@
+.animated-gradient-text {
+  position: relative;
+  display: inline;
+  font-weight: inherit;
+  vertical-align: baseline;
+  line-height: inherit;
+}
+
+.animated-gradient-text.with-border {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 1.25rem;
+  padding: 0.35rem 0.75rem;
+}
+
+.gradient-overlay {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.gradient-overlay::before {
+  content: '';
+  position: absolute;
+  border-radius: inherit;
+  width: calc(100% - 2px);
+  height: calc(100% - 2px);
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  background-color: hsl(var(--background));
+  z-index: -1;
+}
+
+.text-content {
+  display: inline;
+  position: relative;
+  z-index: 2;
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+  padding-bottom: 0.18em;
+  line-height: 1.25;
+}

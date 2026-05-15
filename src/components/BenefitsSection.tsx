@@ -1,4 +1,5 @@
 import { motion } from 'framer-motion';
+import GradientText from '@/components/GradientText';
 import { useInView } from 'framer-motion';
 import { useRef } from 'react';
 import { Rocket, DollarSign, Shield, BarChart3, HeadphonesIcon, Infinity } from 'lucide-react';
@@ -55,7 +56,7 @@ const BenefitsSection = () => {
         >
           <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold mb-6">
             <span className="text-foreground">Por Qué Elegir </span>
-            <span className="text-gradient">VALHORA</span>
+            <GradientText>VALHORA</GradientText>
           </h2>
           <p className="text-lg text-muted-foreground">
             La diferencia está en los resultados que entregamos

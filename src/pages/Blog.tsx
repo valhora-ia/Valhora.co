@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import GradientText from '@/components/GradientText';
 import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Calendar, Clock } from 'lucide-react';
@@ -48,14 +49,15 @@ export const blogPosts = [
   },
 ];
 
+import { useSEO } from '@/lib/seo';
+
 const Blog = () => {
-  useEffect(() => {
-    document.title = 'Blog | VALHORA - Diseño Web con IA en Bogotá';
-    const meta = document.querySelector('meta[name="description"]');
-    if (meta) {
-      meta.setAttribute('content', 'Artículos sobre diseño web con inteligencia artificial, marketing digital y estrategias de conversión para negocios en Colombia.');
-    }
-  }, []);
+  useSEO({
+    title: 'Blog | VALHORA - Diseño Web con IA en Bogotá',
+    description: 'Artículos sobre diseño web con inteligencia artificial, marketing digital y estrategias de conversión para negocios en Colombia.',
+    path: '/blog',
+    ogType: 'website',
+  });
 
   return (
     <div className="min-h-screen bg-background overflow-x-hidden">
@@ -70,7 +72,7 @@ const Blog = () => {
           >
             <h1 className="text-3xl md:text-4xl lg:text-5xl font-bold mb-6">
               <span className="text-foreground">Blog </span>
-              <span className="text-gradient">VALHORA</span>
+              <GradientText>VALHORA</GradientText>
             </h1>
             <p className="text-lg text-muted-foreground">
               Consejos, guías y tendencias sobre diseño web con IA y marketing digital para impulsar tu negocio

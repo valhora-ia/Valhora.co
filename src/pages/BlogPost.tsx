@@ -5,6 +5,7 @@ import { ArrowLeft, Calendar, Clock } from 'lucide-react';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 import { blogPosts } from './Blog';
+import { useSEO } from '@/lib/seo';
 
 const blogContent: Record<string, { sections: { title: string; content: string }[] }> = {
   '5-razones-pagina-web-ia-2026': {
@@ -53,12 +54,15 @@ const BlogPost = () => {
   const post = blogPosts.find((p) => p.slug === slug);
   const content = slug ? blogContent[slug] : null;
 
+  useSEO({
+    title: post ? `${post.title} | VALHORA Blog` : 'Artículo no encontrado | VALHORA',
+    description: post?.excerpt,
+    path: `/blog/${slug ?? ''}`,
+    ogType: 'article',
+  });
+
   useEffect(() => {
     if (post) {
-      document.title = `${post.title} | VALHORA Blog`;
-      const meta = document.querySelector('meta[name="description"]');
-      if (meta) meta.setAttribute('content', post.excerpt);
-
       const script = document.createElement('script');
       script.type = 'application/ld+json';
       script.textContent = JSON.stringify({
