@@ -737,7 +737,7 @@ async function ensureFinanceBootstrap(userId: string): Promise<boolean> {
     { data: hostingRows, error: hostingError },
   ] = await Promise.all([
     financeDb.from("pipeline_finance_settings").select("id, owner_user_id").eq("owner_user_id", userId).maybeSingle(),
-    financeDb.from("pipeline_finance_expenses").select("id"),
+    financeDb.from("pipeline_finance_expenses").select("id, name"),
     financeDb.from("pipeline_finance_reserves").select("id"),
     financeDb.from("pipeline_finance_hosting").select("id"),
   ]);
@@ -747,6 +747,23 @@ async function ensureFinanceBootstrap(userId: string): Promise<boolean> {
   }
 
   let didMutate = false;
+  const expenseIdBySeedKey = new Map<string, string>();
+
+  for (const row of (expenseRows ?? []) as Array<Record<string, unknown>>) {
+    const expenseId = String(row.id ?? "");
+    const expenseName = String(row.name ?? "");
+    if (!expenseId) {
+      continue;
+    }
+
+    if (expenseName === "Lovable") {
+      expenseIdBySeedKey.set("finance-default-lovable", expenseId);
+    }
+
+    if (expenseName === "ChatGPT") {
+      expenseIdBySeedKey.set("finance-default-chatgpt", expenseId);
+    }
+  }
 
   if (!settingsRow) {
     const localSettings = readStoredFinanceSettings();
@@ -761,30 +778,55 @@ async function ensureFinanceBootstrap(userId: string): Promise<boolean> {
   }
 
   if ((expenseRows ?? []).length === 0) {
-    const localExpenses = readStoredFinanceExpenses();
-    const seededExpenses =
-      localExpenses.length > 0 ? localExpenses : buildDefaultFinanceExpenses(userId);
+    const seededExpenses = buildDefaultFinanceExpenses(userId);
 
     if (seededExpenses.length > 0) {
-      const { error } = await financeDb
+      const { data: insertedExpenses, error } = await financeDb
         .from("pipeline_finance_expenses")
-        .insert(seededExpenses.map(toFinanceExpenseSeedPayload));
+        .insert(
+          seededExpenses.map(({ id: _id, ...expense }) => ({
+            ...toFinanceExpenseSeedPayload(expense),
+          })),
+        )
+        .select("id, name");
       if (error) {
         throw new Error("No se pudieron crear los gastos base de Finance.");
       }
+
+      for (const row of (insertedExpenses ?? []) as Array<Record<string, unknown>>) {
+        const expenseId = String(row.id ?? "");
+        const expenseName = String(row.name ?? "");
+        if (!expenseId) {
+          continue;
+        }
+
+        if (expenseName === "Lovable") {
+          expenseIdBySeedKey.set("finance-default-lovable", expenseId);
+        }
+
+        if (expenseName === "ChatGPT") {
+          expenseIdBySeedKey.set("finance-default-chatgpt", expenseId);
+        }
+      }
+
       didMutate = true;
     }
   }
 
   if ((reserveRows ?? []).length === 0) {
-    const localReserves = readStoredFinanceReserves();
-    const seededReserves =
-      localReserves.length > 0 ? localReserves : buildDefaultFinancePockets(userId);
+    const seededReserves = buildDefaultFinancePockets(userId);
 
     if (seededReserves.length > 0) {
       const { error } = await financeDb
         .from("pipeline_finance_reserves")
-        .insert(seededReserves.map(toFinanceReserveSeedPayload));
+        .insert(
+          seededReserves.map(({ id: _id, expenseId, ...reserve }) => ({
+            ...toFinanceReserveSeedPayload({
+              ...reserve,
+              expenseId: expenseId ? expenseIdBySeedKey.get(expenseId) ?? null : null,
+            }),
+          })),
+        );
       if (error) {
         throw new Error("No se pudieron crear los bolsillos base de Finance.");
       }
@@ -817,16 +859,7 @@ async function ensureFinanceBootstrap(userId: string): Promise<boolean> {
   }
 
   if ((hostingRows ?? []).length === 0) {
-    const localHosting = readStoredFinanceHosting();
-    if (localHosting.length > 0) {
-      const { error } = await financeDb
-        .from("pipeline_finance_hosting")
-        .insert(localHosting.map(toFinanceHostingSeedPayload));
-      if (error) {
-        throw new Error("No se pudo migrar el hosting local a Supabase.");
-      }
-      didMutate = true;
-    }
+    void hostingRows;
   }
 
   return didMutate;
@@ -2050,7 +2083,7 @@ export function usePipelineData(
     deleteTeamTask: (taskId: string) => deleteTeamTaskMutation.mutateAsync(taskId),
     createFinanceExpense: (input: PipelineFinanceExpenseInsertInput) => createFinanceExpenseMutation.mutateAsync(input),
     updateFinanceExpense: (expenseId: string, input: PipelineFinanceExpenseUpdateInput) =>
-      updateFinanceExpenseMutation.mutateAsync({ expenseId, input }),
+      updateFinanceExpenseMutation.mutateAsync({ movementId: expenseId, input }),
     deleteFinanceExpense: (expenseId: string) => deleteFinanceExpenseMutation.mutateAsync(expenseId),
     createFinanceReserve: (input: PipelineFinanceReserveInsertInput) => createFinanceReserveMutation.mutateAsync(input),
     updateFinanceReserve: (reserveId: string, input: PipelineFinanceReserveUpdateInput) =>
@@ -2064,7 +2097,7 @@ export function usePipelineData(
     createFinanceMovement: (input: PipelineFinanceMovementInsertInput) =>
       createFinanceExpenseMutation.mutateAsync(input),
     updateFinanceMovement: (movementId: string, input: PipelineFinanceMovementUpdateInput) =>
-      updateFinanceExpenseMutation.mutateAsync({ expenseId: movementId, input }),
+      updateFinanceExpenseMutation.mutateAsync({ movementId, input }),
     deleteFinanceMovement: (movementId: string) => deleteFinanceExpenseMutation.mutateAsync(movementId),
     deleteLead: (leadId: string) => deleteLeadMutation.mutateAsync(leadId),
     deleteProject: (projectId: string) => deleteProjectMutation.mutateAsync(projectId),
