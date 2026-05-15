@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import {
   ArrowDownRight,
   ArrowUpRight,
+  ClipboardList,
   CircleDollarSign,
   Handshake,
   HandCoins,
@@ -21,7 +22,7 @@ import { FinanceSnapshot, PipelineKpis, PipelineTab, PipelineView, TAB_LABELS, T
 import { ProjectStageIcon } from "./ProjectStageBadge";
 import { ViewSwitcher } from "./ViewSwitcher";
 
-type FinanceSection = "overview" | "expenses" | "collections" | "variables";
+type FinanceSection = "overview" | "expenses" | "collections" | "variables" | "logs";
 
 interface PipelineHeaderProps {
   tab: PipelineTab;
@@ -157,6 +158,7 @@ export function PipelineHeader({
     { value: "expenses", label: "Fijos", icon: <Receipt className="h-3.5 w-3.5" /> },
     { value: "collections", label: "Cobros", icon: <HandCoins className="h-3.5 w-3.5" /> },
     { value: "variables", label: "Variables", icon: <ShieldCheck className="h-3.5 w-3.5" /> },
+    { value: "logs", label: "Logs", icon: <ClipboardList className="h-3.5 w-3.5" /> },
   ];
 
   return (

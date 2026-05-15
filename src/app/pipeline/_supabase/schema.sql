@@ -929,6 +929,7 @@ create table if not exists public.pipeline_finance_expenses (
   id uuid primary key default gen_random_uuid(),
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
+  archived_at timestamptz,
   owner_user_id uuid not null,
   name text not null,
   category text not null check (
@@ -959,6 +960,7 @@ create table if not exists public.pipeline_finance_reserves (
   id uuid primary key default gen_random_uuid(),
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
+  archived_at timestamptz,
   owner_user_id uuid not null,
   client_name text not null,
   reserve_type text not null check (
@@ -1000,6 +1002,7 @@ create table if not exists public.pipeline_finance_hosting (
   id uuid primary key default gen_random_uuid(),
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
+  archived_at timestamptz,
   owner_user_id uuid not null,
   client_name text not null,
   plan text not null check (plan in ('monthly', 'annual')),
@@ -1020,6 +1023,23 @@ create table if not exists public.pipeline_finance_settings (
   exchange_rate_usd_to_cop numeric not null check (exchange_rate_usd_to_cop > 0)
 );
 
+create table if not exists public.pipeline_finance_logs (
+  id uuid primary key default gen_random_uuid(),
+  created_at timestamptz not null default now(),
+  owner_user_id uuid not null,
+  entity_type text not null check (entity_type in ('expense', 'reserve', 'hosting', 'settings')),
+  entity_id uuid null,
+  action text not null check (action in ('create', 'update', 'archive', 'restore', 'revert')),
+  title text not null,
+  description text not null default '',
+  amount numeric null,
+  currency text null check (currency in ('COP', 'USD')),
+  before_data jsonb null,
+  after_data jsonb null,
+  reverted_at timestamptz null,
+  reverted_by_log_id uuid null references public.pipeline_finance_logs(id) on delete set null
+);
+
 create unique index if not exists idx_pipeline_finance_reserves_unique_expense
 on public.pipeline_finance_reserves(expense_id)
 where expense_id is not null;
@@ -1035,6 +1055,9 @@ on public.pipeline_finance_reserve_history(reserve_id, created_at desc);
 
 create index if not exists idx_pipeline_finance_hosting_owner_renewal
 on public.pipeline_finance_hosting(owner_user_id, payment_status, renewal_date);
+
+create index if not exists idx_pipeline_finance_logs_owner_created
+on public.pipeline_finance_logs(owner_user_id, created_at desc);
 
 drop trigger if exists trg_pipeline_finance_expenses_updated_at on public.pipeline_finance_expenses;
 create trigger trg_pipeline_finance_expenses_updated_at
@@ -1065,6 +1088,7 @@ alter table public.pipeline_finance_reserves enable row level security;
 alter table public.pipeline_finance_reserve_history enable row level security;
 alter table public.pipeline_finance_hosting enable row level security;
 alter table public.pipeline_finance_settings enable row level security;
+alter table public.pipeline_finance_logs enable row level security;
 
 drop policy if exists pipeline_finance_expenses_select_own on public.pipeline_finance_expenses;
 create policy pipeline_finance_expenses_select_own
@@ -1230,3 +1254,22 @@ create policy pipeline_finance_settings_delete_own
 on public.pipeline_finance_settings
 for delete
 using (owner_user_id = auth.uid() and public.pipeline_is_allowed_user());
+
+drop policy if exists pipeline_finance_logs_select_own on public.pipeline_finance_logs;
+create policy pipeline_finance_logs_select_own
+on public.pipeline_finance_logs
+for select
+using (owner_user_id = auth.uid() and public.pipeline_is_allowed_user());
+
+drop policy if exists pipeline_finance_logs_insert_own on public.pipeline_finance_logs;
+create policy pipeline_finance_logs_insert_own
+on public.pipeline_finance_logs
+for insert
+with check (owner_user_id = auth.uid() and public.pipeline_is_allowed_user());
+
+drop policy if exists pipeline_finance_logs_update_own on public.pipeline_finance_logs;
+create policy pipeline_finance_logs_update_own
+on public.pipeline_finance_logs
+for update
+using (owner_user_id = auth.uid() and public.pipeline_is_allowed_user())
+with check (owner_user_id = auth.uid() and public.pipeline_is_allowed_user());

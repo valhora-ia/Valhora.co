@@ -60,7 +60,7 @@ export function PipelinePage() {
   const SIDEBAR_STORAGE_KEY = "pipeline:sidebar-collapsed";
   const navigate = useNavigate();
   const [tab, setTab] = useState<PipelineTab>("comercial");
-  const [financeSection, setFinanceSection] = useState<"overview" | "expenses" | "collections" | "variables">("overview");
+  const [financeSection, setFinanceSection] = useState<"overview" | "expenses" | "collections" | "variables" | "logs">("overview");
   const [isCreateOpen, setIsCreateOpen] = useState(false);
   const [drawerEntity, setDrawerEntity] = useState<DrawerEntity>(null);
   const [visibleLeadColumns, setVisibleLeadColumns] = useState<LeadColumnKey[]>(DEFAULT_LEAD_COLUMNS);
@@ -126,7 +126,10 @@ export function PipelinePage() {
     postDelivery,
     teamTasks,
     financeExpenses,
+    archivedFinanceExpenses,
     financeReserves,
+    archivedFinanceReserves,
+    financeLogs,
     financeHosting,
     financeExchangeRateInfo,
     activeRows,
@@ -143,9 +146,12 @@ export function PipelinePage() {
     createFinanceExpense,
     updateFinanceExpense,
     deleteFinanceExpense,
+    restoreFinanceExpense,
     createFinanceReserve,
     updateFinanceReserve,
     deleteFinanceReserve,
+    restoreFinanceReserve,
+    revertFinanceLog,
     deleteLead,
     deleteProject,
     deletePostDelivery,
@@ -263,7 +269,10 @@ export function PipelinePage() {
           leads={leads}
           projects={projects}
           expenses={financeExpenses}
+          archivedExpenses={archivedFinanceExpenses}
           reserves={financeReserves}
+          archivedReserves={archivedFinanceReserves}
+          logs={financeLogs}
           hosting={financeHosting}
           exchangeRateInfo={financeExchangeRateInfo}
           financeSnapshot={financeSnapshot}
@@ -272,9 +281,12 @@ export function PipelinePage() {
           onCreateExpense={createFinanceExpense}
           onUpdateExpense={updateFinanceExpense}
           onDeleteExpense={deleteFinanceExpense}
+          onRestoreExpense={restoreFinanceExpense}
           onCreateReserve={createFinanceReserve}
           onUpdateReserve={updateFinanceReserve}
           onDeleteReserve={deleteFinanceReserve}
+          onRestoreReserve={restoreFinanceReserve}
+          onRevertLog={revertFinanceLog}
         />
       );
     }

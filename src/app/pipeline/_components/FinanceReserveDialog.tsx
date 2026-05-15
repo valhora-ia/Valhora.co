@@ -439,7 +439,7 @@ export function FinanceReserveDialog({
                   disabled={isBusy}
                   className="border-rose-300/28 bg-rose-500/10 text-rose-100 hover:bg-rose-500/16 hover:text-rose-50"
                 >
-                  Eliminar
+                  Archivar
                 </Button>
               ) : null}
             </div>

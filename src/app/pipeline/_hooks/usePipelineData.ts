@@ -41,6 +41,7 @@ import {
   PipelineFinanceHosting,
   PipelineFinanceHostingInsertInput,
   PipelineFinanceHostingUpdateInput,
+  PipelineFinanceLog,
   PipelineFinanceReserve,
   PipelineFinanceReserveInsertInput,
   PipelineFinanceReserveUpdateInput,
@@ -66,6 +67,7 @@ const FINANCE_EXPENSES_KEY = ["pipeline", "finance-expenses"] as const;
 const FINANCE_RESERVES_KEY = ["pipeline", "finance-reserves"] as const;
 const FINANCE_HOSTING_KEY = ["pipeline", "finance-hosting"] as const;
 const FINANCE_SETTINGS_KEY = ["pipeline", "finance-settings"] as const;
+const FINANCE_LOGS_KEY = ["pipeline", "finance-logs"] as const;
 const FINANCE_EXCHANGE_RATE_KEY = ["pipeline", "finance-exchange-rate"] as const;
 const FINANCE_MOVEMENTS_KEY = FINANCE_EXPENSES_KEY;
 const TIMELINE_TASKS_STORAGE_KEY = "pipeline:timeline-team-tasks";
@@ -457,6 +459,7 @@ function mapFinanceExpenseRow(row: Record<string, unknown>): PipelineFinanceExpe
     id: String(row.id),
     createdAt: String(row.created_at),
     updatedAt: String(row.updated_at),
+    archivedAt: row.archived_at ? String(row.archived_at) : null,
     ownerUserId: String(row.owner_user_id),
     name: String(row.name),
     category: normalizeFinanceCategoryFromRemote(String(row.category)),
@@ -480,6 +483,7 @@ function mapFinanceReserveRow(
     id: String(row.id),
     createdAt: String(row.created_at),
     updatedAt: String(row.updated_at),
+    archivedAt: row.archived_at ? String(row.archived_at) : null,
     ownerUserId: String(row.owner_user_id),
     clientName: String(row.client_name),
     reserveType: String(row.reserve_type) as PipelineFinanceReserve["reserveType"],
@@ -523,6 +527,7 @@ function mapFinanceHostingRow(row: Record<string, unknown>): PipelineFinanceHost
     id: String(row.id),
     createdAt: String(row.created_at),
     updatedAt: String(row.updated_at),
+    archivedAt: row.archived_at ? String(row.archived_at) : null,
     ownerUserId: String(row.owner_user_id),
     clientName: String(row.client_name),
     plan: String(row.plan) as PipelineFinanceHosting["plan"],
@@ -533,6 +538,34 @@ function mapFinanceHostingRow(row: Record<string, unknown>): PipelineFinanceHost
     paymentStatus: String(row.payment_status) as PipelineFinanceHosting["paymentStatus"],
     notes: String(row.notes ?? ""),
     relatedProjectId: row.related_project_id ? String(row.related_project_id) : null,
+  };
+}
+
+function mapFinanceLogRow(row: Record<string, unknown>): PipelineFinanceLog {
+  return {
+    id: String(row.id),
+    createdAt: String(row.created_at),
+    ownerUserId: String(row.owner_user_id),
+    entityType: String(row.entity_type) as PipelineFinanceLog["entityType"],
+    entityId: row.entity_id ? String(row.entity_id) : null,
+    action: String(row.action) as PipelineFinanceLog["action"],
+    title: String(row.title ?? ""),
+    description: String(row.description ?? ""),
+    amount:
+      row.amount === null || row.amount === undefined
+        ? null
+        : Number(row.amount),
+    currency: row.currency ? (String(row.currency) as PipelineFinanceLog["currency"]) : null,
+    beforeData:
+      row.before_data && typeof row.before_data === "object"
+        ? (row.before_data as Record<string, unknown>)
+        : null,
+    afterData:
+      row.after_data && typeof row.after_data === "object"
+        ? (row.after_data as Record<string, unknown>)
+        : null,
+    revertedAt: row.reverted_at ? String(row.reverted_at) : null,
+    revertedByLogId: row.reverted_by_log_id ? String(row.reverted_by_log_id) : null,
   };
 }
 
@@ -596,6 +629,77 @@ function toFinanceHostingPayload(ownerUserId: string, input: PipelineFinanceHost
     payment_status: input.paymentStatus,
     notes: input.notes?.trim() ?? "",
     related_project_id: input.relatedProjectId ?? null,
+  };
+}
+
+function toFinanceExpenseSnapshot(expense: PipelineFinanceExpense, linkedReserve: PipelineFinanceReserve | null = null) {
+  return {
+    expense,
+    linkedReserve,
+  };
+}
+
+function toFinanceReserveSnapshot(reserve: PipelineFinanceReserve) {
+  return {
+    reserve,
+  };
+}
+
+function toFinanceLogPayload(ownerUserId: string, input: {
+  entityType: PipelineFinanceLog["entityType"];
+  entityId?: string | null;
+  action: PipelineFinanceLog["action"];
+  title: string;
+  description: string;
+  amount?: number | null;
+  currency?: PipelineFinanceLog["currency"] | null;
+  beforeData?: Record<string, unknown> | null;
+  afterData?: Record<string, unknown> | null;
+}) {
+  return {
+    owner_user_id: ownerUserId,
+    entity_type: input.entityType,
+    entity_id: input.entityId ?? null,
+    action: input.action,
+    title: input.title,
+    description: input.description,
+    amount: input.amount ?? null,
+    currency: input.currency ?? null,
+    before_data: input.beforeData ?? null,
+    after_data: input.afterData ?? null,
+  };
+}
+
+function expenseToUpdateInput(expense: PipelineFinanceExpense): PipelineFinanceExpenseUpdateInput {
+  return {
+    name: expense.name,
+    category: expense.category,
+    amount: expense.amount,
+    currency: expense.currency,
+    frequency: expense.frequency,
+    status: expense.status,
+    date: expense.date,
+    subscriptionStartDate: expense.subscriptionStartDate,
+    renewalDay: expense.renewalDay,
+    notes: expense.notes,
+    relatedProjectId: expense.relatedProjectId,
+  };
+}
+
+function reserveToUpdateInput(reserve: PipelineFinanceReserve): PipelineFinanceReserveUpdateInput {
+  return {
+    clientName: reserve.clientName,
+    reserveType: reserve.reserveType,
+    expenseId: reserve.expenseId,
+    amount: reserve.amount,
+    currency: reserve.currency,
+    coverageStartDate: reserve.coverageStartDate,
+    coverageMonths: reserve.coverageMonths,
+    renewalDate: reserve.renewalDate,
+    status: reserve.status,
+    notes: reserve.notes,
+    relatedProjectId: reserve.relatedProjectId,
+    history: reserve.history,
   };
 }
 
@@ -727,6 +831,49 @@ async function fetchFinanceSettings(): Promise<PipelineFinanceSettings> {
         ? Number(data.exchange_rate_usd_to_cop)
         : FINANCE_DEFAULT_EXCHANGE_RATE,
   };
+}
+
+async function fetchFinanceLogs(): Promise<PipelineFinanceLog[]> {
+  const { data, error } = await financeDb
+    .from("pipeline_finance_logs")
+    .select("*")
+    .order("created_at", { ascending: false })
+    .limit(200);
+
+  if (error) {
+    const message = (error.message ?? "").toLowerCase();
+    if (message.includes("pipeline_finance_logs") || message.includes("does not exist") || message.includes("not found")) {
+      return [];
+    }
+
+    throw new Error("No se pudieron leer los logs financieros.");
+  }
+
+  return ((data ?? []) as Array<Record<string, unknown>>).map(mapFinanceLogRow);
+}
+
+async function createFinanceLogEntry(
+  ownerUserId: string,
+  input: Parameters<typeof toFinanceLogPayload>[1],
+): Promise<PipelineFinanceLog | null> {
+  const { data, error } = await financeDb
+    .from("pipeline_finance_logs")
+    .insert(toFinanceLogPayload(ownerUserId, input))
+    .select("*")
+    .single();
+
+  if (error) {
+    const message = (error.message ?? "").toLowerCase();
+    if (message.includes("pipeline_finance_logs") || message.includes("does not exist") || message.includes("not found")) {
+      console.warn("Finance logs table is not available yet.");
+      return null;
+    }
+
+    console.warn("Finance log insert failed", error);
+    return null;
+  }
+
+  return mapFinanceLogRow(data as Record<string, unknown>);
 }
 
 async function ensureFinanceBootstrap(userId: string): Promise<boolean> {
@@ -1093,6 +1240,13 @@ export function usePipelineData(
     staleTime: 1000 * 60 * 5,
   });
 
+  const financeLogsQuery = useQuery({
+    queryKey: FINANCE_LOGS_KEY,
+    queryFn: fetchFinanceLogs,
+    enabled: Boolean(userQuery.data),
+    staleTime: 1000 * 60 * 2,
+  });
+
   const financeExchangeRateQuery = useQuery({
     queryKey: FINANCE_EXCHANGE_RATE_KEY,
     queryFn: async () =>
@@ -1123,9 +1277,35 @@ export function usePipelineData(
   );
 
   const teamTasks = useMemo(() => teamTasksQuery.data ?? [], [teamTasksQuery.data]);
-  const financeExpenses = useMemo(() => financeExpensesQuery.data ?? [], [financeExpensesQuery.data]);
-  const financeReserves = useMemo(() => financeReservesQuery.data ?? [], [financeReservesQuery.data]);
-  const financeHosting = useMemo(() => financeHostingQuery.data ?? [], [financeHostingQuery.data]);
+  const financeExpenses = useMemo(
+    () => (financeExpensesQuery.data ?? []).filter((expense) => !expense.archivedAt),
+    [financeExpensesQuery.data],
+  );
+  const archivedFinanceExpenses = useMemo(
+    () =>
+      (financeExpensesQuery.data ?? [])
+        .filter((expense) => expense.archivedAt)
+        .slice()
+        .sort((a, b) => (b.archivedAt ?? "").localeCompare(a.archivedAt ?? "")),
+    [financeExpensesQuery.data],
+  );
+  const financeReserves = useMemo(
+    () => (financeReservesQuery.data ?? []).filter((reserve) => !reserve.archivedAt),
+    [financeReservesQuery.data],
+  );
+  const archivedFinanceReserves = useMemo(
+    () =>
+      (financeReservesQuery.data ?? [])
+        .filter((reserve) => reserve.archivedAt)
+        .slice()
+        .sort((a, b) => (b.archivedAt ?? "").localeCompare(a.archivedAt ?? "")),
+    [financeReservesQuery.data],
+  );
+  const financeHosting = useMemo(
+    () => (financeHostingQuery.data ?? []).filter((item) => !item.archivedAt),
+    [financeHostingQuery.data],
+  );
+  const financeLogs = useMemo(() => financeLogsQuery.data ?? [], [financeLogsQuery.data]);
   const financeExchangeRateInfo = useMemo<FinanceExchangeRateInfo>(
     () =>
       financeExchangeRateQuery.data ?? {
@@ -1261,6 +1441,62 @@ export function usePipelineData(
       ),
     [financeExpenses, financeHosting, financeReserves, financeSettings, leadsQuery.data],
   );
+
+  const getExpenseFromCache = (expenseId: string) =>
+    (queryClient.getQueryData<PipelineFinanceExpense[]>(FINANCE_EXPENSES_KEY) ?? []).find((item) => item.id === expenseId) ?? null;
+
+  const getReserveFromCache = (reserveId: string) =>
+    (queryClient.getQueryData<PipelineFinanceReserve[]>(FINANCE_RESERVES_KEY) ?? []).find((item) => item.id === reserveId) ?? null;
+
+  const getReserveByExpenseIdFromCache = (expenseId: string) =>
+    (queryClient.getQueryData<PipelineFinanceReserve[]>(FINANCE_RESERVES_KEY) ?? []).find((item) => item.expenseId === expenseId) ?? null;
+
+  const applyExpenseSnapshot = async (expense: PipelineFinanceExpense) => {
+    const { error } = await financeDb
+      .from("pipeline_finance_expenses")
+      .update({
+        ...toFinanceExpensePayload(expense.ownerUserId, expenseToUpdateInput(expense)),
+        archived_at: expense.archivedAt ?? null,
+      })
+      .eq("id", expense.id);
+
+    if (error) {
+      throw new Error("No se pudo restaurar el estado del gasto.");
+    }
+  };
+
+  const applyReserveSnapshot = async (reserve: PipelineFinanceReserve) => {
+    const { error } = await financeDb
+      .from("pipeline_finance_reserves")
+      .update({
+        ...toFinanceReservePayload(reserve.ownerUserId, reserveToUpdateInput(reserve)),
+        archived_at: reserve.archivedAt ?? null,
+      })
+      .eq("id", reserve.id);
+
+    if (error) {
+      throw new Error("No se pudo restaurar el estado del bolsillo.");
+    }
+
+    const { error: deleteHistoryError } = await financeDb
+      .from("pipeline_finance_reserve_history")
+      .delete()
+      .eq("reserve_id", reserve.id);
+
+    if (deleteHistoryError) {
+      throw new Error("No se pudo restaurar el historial del bolsillo.");
+    }
+
+    if (reserve.history.length > 0) {
+      const { error: historyError } = await financeDb
+        .from("pipeline_finance_reserve_history")
+        .insert(toFinanceHistoryPayload(reserve.id, reserve.history));
+
+      if (historyError) {
+        throw new Error("No se pudo reescribir el historial del bolsillo.");
+      }
+    }
+  };
 
   const createLeadMutation = useMutation({
     mutationFn: createLead,
@@ -1504,7 +1740,7 @@ export function usePipelineData(
         variant: "destructive",
       });
     },
-    onSuccess: (updated) => {
+    onSuccess: ({ updatedExpense, previousExpense, previousLinkedReserve }) => {
       queryClient.setQueryData<PipelineTeamTask[]>(
         TEAM_TASKS_KEY,
         (current = []) => current.map((task) => (task.id === updated.id ? updated : task)),
@@ -1561,6 +1797,21 @@ export function usePipelineData(
         FINANCE_MOVEMENTS_KEY,
         (current = []) => [created, ...current],
       );
+      if (userId) {
+        void createFinanceLogEntry(userId, {
+          entityType: "expense",
+          entityId: created.id,
+          action: "create",
+          title: `Gasto creado: ${created.name}`,
+          description: `Se registró ${created.name} en ${created.category}.`,
+          amount: created.amount,
+          currency: created.currency,
+          beforeData: null,
+          afterData: toFinanceExpenseSnapshot(created, null),
+        }).then(() => {
+          queryClient.invalidateQueries({ queryKey: FINANCE_LOGS_KEY });
+        });
+      }
       toast({ title: "Movimiento registrado", description: "Valhora Finance actualizÃ³ la caja y el radar de pagos." });
     },
     onError: (error) => {
@@ -1578,6 +1829,9 @@ export function usePipelineData(
         throw new Error("No hay sesion activa para editar el movimiento.");
       }
 
+      const previousExpense = getExpenseFromCache(movementId);
+      const previousLinkedReserve = getReserveByExpenseIdFromCache(movementId);
+
       const { data, error } = await financeDb
         .from("pipeline_finance_expenses")
         .update(toFinanceExpensePayload(userId, input))
@@ -1589,7 +1843,11 @@ export function usePipelineData(
         throw new Error("No se encontrÃ³ el movimiento financiero.");
       }
 
-      return mapFinanceExpenseRow(data as Record<string, unknown>);
+      return {
+        updatedExpense: mapFinanceExpenseRow(data as Record<string, unknown>),
+        previousExpense,
+        previousLinkedReserve,
+      };
     },
     onError: (error) => {
       toast({
@@ -1601,42 +1859,151 @@ export function usePipelineData(
     onSuccess: (updated) => {
       queryClient.setQueryData<PipelineFinanceMovement[]>(
         FINANCE_MOVEMENTS_KEY,
-        (current = []) => current.map((movement) => (movement.id === updated.id ? updated : movement)),
+        (current = []) => current.map((movement) => (movement.id === updatedExpense.id ? updatedExpense : movement)),
       );
+      if (userId) {
+        void createFinanceLogEntry(userId, {
+          entityType: "expense",
+          entityId: updatedExpense.id,
+          action: "update",
+          title: `Gasto editado: ${updatedExpense.name}`,
+          description: `Se actualizaron datos de ${updatedExpense.name}.`,
+          amount: updatedExpense.amount,
+          currency: updatedExpense.currency,
+          beforeData: previousExpense ? toFinanceExpenseSnapshot(previousExpense, previousLinkedReserve) : null,
+          afterData: toFinanceExpenseSnapshot(updatedExpense, getReserveByExpenseIdFromCache(updatedExpense.id)),
+        }).then(() => {
+          queryClient.invalidateQueries({ queryKey: FINANCE_LOGS_KEY });
+        });
+      }
       toast({ title: "Movimiento actualizado", description: "La proyecciÃ³n financiera ya refleja el cambio." });
     },
   });
 
   const deleteFinanceMovementMutation = useMutation({
     mutationFn: async (movementId: string) => {
+      const previousExpense = getExpenseFromCache(movementId);
+      const previousLinkedReserve = getReserveByExpenseIdFromCache(movementId);
+      const archivedAt = new Date().toISOString();
       const { error } = await financeDb
         .from("pipeline_finance_expenses")
-        .delete()
+        .update({ archived_at: archivedAt })
         .eq("id", movementId);
 
       if (error) {
-        throw new Error("No se pudo eliminar el movimiento financiero.");
+        throw new Error("No se pudo archivar el movimiento financiero.");
       }
-      return movementId;
+
+      const { error: linkedReserveError } = await financeDb
+        .from("pipeline_finance_reserves")
+        .update({ archived_at: archivedAt })
+        .eq("expense_id", movementId);
+
+      if (linkedReserveError) {
+        throw new Error("Se archivo el gasto, pero no su bolsillo vinculado.");
+      }
+
+      return { movementId, previousExpense, previousLinkedReserve };
     },
     onError: (error) => {
       toast({
-        title: "No se pudo eliminar el movimiento",
+        title: "No se pudo archivar el movimiento",
         description: getErrorMessage(error, "Intenta nuevamente."),
         variant: "destructive",
       });
     },
-    onSuccess: (movementId) => {
-      queryClient.setQueryData<PipelineFinanceMovement[]>(
-        FINANCE_MOVEMENTS_KEY,
-        (current = []) => current.filter((movement) => movement.id !== movementId),
-      );
-      toast({ title: "Movimiento eliminado", description: "La caja ya no cuenta este gasto." });
+    onSuccess: async ({ movementId, previousExpense, previousLinkedReserve }) => {
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: FINANCE_EXPENSES_KEY }),
+        queryClient.invalidateQueries({ queryKey: FINANCE_RESERVES_KEY }),
+      ]);
+      if (userId && previousExpense) {
+        const archivedExpense = await fetchFinanceExpenses().then((items) => items.find((item) => item.id === movementId) ?? null).catch(() => null);
+        const archivedReserve = previousLinkedReserve
+          ? await fetchFinanceReserves().then((items) => items.find((item) => item.id === previousLinkedReserve.id) ?? null).catch(() => null)
+          : null;
+        void createFinanceLogEntry(userId, {
+          entityType: "expense",
+          entityId: movementId,
+          action: "archive",
+          title: `Gasto archivado: ${previousExpense.name}`,
+          description: `Se archivó ${previousExpense.name} para sacarlo de la operación activa.`,
+          amount: previousExpense.amount,
+          currency: previousExpense.currency,
+          beforeData: toFinanceExpenseSnapshot(previousExpense, previousLinkedReserve),
+          afterData: archivedExpense ? toFinanceExpenseSnapshot(archivedExpense, archivedReserve) : null,
+        }).then(() => {
+          queryClient.invalidateQueries({ queryKey: FINANCE_LOGS_KEY });
+        });
+      }
+      toast({ title: "Movimiento archivado", description: "Podras restaurarlo despues desde Finance." });
+    },
+  });
+
+  const restoreFinanceMovementMutation = useMutation({
+    mutationFn: async (movementId: string) => {
+      const previousExpense = getExpenseFromCache(movementId);
+      const previousLinkedReserve = getReserveByExpenseIdFromCache(movementId);
+      const { data, error } = await financeDb
+        .from("pipeline_finance_expenses")
+        .update({ archived_at: null })
+        .eq("id", movementId)
+        .select("*")
+        .single();
+
+      if (error || !data) {
+        throw new Error("No se pudo restaurar el movimiento financiero.");
+      }
+
+      const { error: linkedReserveError } = await financeDb
+        .from("pipeline_finance_reserves")
+        .update({ archived_at: null })
+        .eq("expense_id", movementId);
+
+      if (linkedReserveError) {
+        throw new Error("Se restauro el gasto, pero no su bolsillo vinculado.");
+      }
+
+      return {
+        restoredExpense: mapFinanceExpenseRow(data as Record<string, unknown>),
+        previousExpense,
+        previousLinkedReserve,
+      };
+    },
+    onError: (error) => {
+      toast({
+        title: "No se pudo restaurar el movimiento",
+        description: getErrorMessage(error, "Intenta nuevamente."),
+        variant: "destructive",
+      });
+    },
+    onSuccess: async ({ restoredExpense, previousExpense, previousLinkedReserve }) => {
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: FINANCE_EXPENSES_KEY }),
+        queryClient.invalidateQueries({ queryKey: FINANCE_RESERVES_KEY }),
+      ]);
+      if (userId) {
+        void createFinanceLogEntry(userId, {
+          entityType: "expense",
+          entityId: restoredExpense.id,
+          action: "restore",
+          title: `Gasto restaurado: ${restoredExpense.name}`,
+          description: `Se devolvió ${restoredExpense.name} a la operación activa.`,
+          amount: restoredExpense.amount,
+          currency: restoredExpense.currency,
+          beforeData: previousExpense ? toFinanceExpenseSnapshot(previousExpense, previousLinkedReserve) : null,
+          afterData: toFinanceExpenseSnapshot(restoredExpense, getReserveByExpenseIdFromCache(restoredExpense.id)),
+        }).then(() => {
+          queryClient.invalidateQueries({ queryKey: FINANCE_LOGS_KEY });
+        });
+      }
+      toast({ title: "Movimiento restaurado", description: "Volvio a entrar en el control financiero." });
     },
   });
 
   const updateFinanceExpenseMutation = updateFinanceMovementMutation;
   const deleteFinanceExpenseMutation = deleteFinanceMovementMutation;
+  const restoreFinanceExpenseMutation = restoreFinanceMovementMutation;
 
   const createFinanceReserveMutation = useMutation({
     mutationFn: async (input: PipelineFinanceReserveInsertInput) => {
@@ -1667,6 +2034,21 @@ export function usePipelineData(
     },
     onSuccess: (created) => {
       queryClient.setQueryData<PipelineFinanceReserve[]>(FINANCE_RESERVES_KEY, (current = []) => [created, ...current]);
+      if (userId) {
+        void createFinanceLogEntry(userId, {
+          entityType: "reserve",
+          entityId: created.id,
+          action: "create",
+          title: `Bolsillo creado: ${created.clientName}`,
+          description: `Se registró un bolsillo para ${created.clientName}.`,
+          amount: created.amount,
+          currency: created.currency,
+          beforeData: null,
+          afterData: toFinanceReserveSnapshot(created),
+        }).then(() => {
+          queryClient.invalidateQueries({ queryKey: FINANCE_LOGS_KEY });
+        });
+      }
       toast({ title: "Bolsillo creado", description: "El dinero restringido ya quedo separado en el panel." });
     },
     onError: (error) => {
@@ -1683,6 +2065,8 @@ export function usePipelineData(
       if (!userId) {
         throw new Error("No hay sesion activa para editar el bolsillo.");
       }
+
+      const previousReserve = getReserveFromCache(reserveId);
 
       const { error } = await financeDb
         .from("pipeline_finance_reserves")
@@ -1711,7 +2095,10 @@ export function usePipelineData(
         }
       }
 
-      return fetchFinanceReserveById(reserveId);
+      return {
+        updatedReserve: await fetchFinanceReserveById(reserveId),
+        previousReserve,
+      };
     },
     onError: (error) => {
       toast({
@@ -1720,40 +2107,237 @@ export function usePipelineData(
         variant: "destructive",
       });
     },
-    onSuccess: (updated) => {
+    onSuccess: ({ updatedReserve, previousReserve }) => {
       queryClient.setQueryData<PipelineFinanceReserve[]>(
         FINANCE_RESERVES_KEY,
-        (current = []) => current.map((reserve) => (reserve.id === updated.id ? updated : reserve)),
+        (current = []) => current.map((reserve) => (reserve.id === updatedReserve.id ? updatedReserve : reserve)),
       );
+      if (userId) {
+        void createFinanceLogEntry(userId, {
+          entityType: "reserve",
+          entityId: updatedReserve.id,
+          action: "update",
+          title: `Bolsillo editado: ${updatedReserve.clientName}`,
+          description: `Se actualizaron datos del bolsillo ${updatedReserve.clientName}.`,
+          amount: updatedReserve.amount,
+          currency: updatedReserve.currency,
+          beforeData: previousReserve ? toFinanceReserveSnapshot(previousReserve) : null,
+          afterData: toFinanceReserveSnapshot(updatedReserve),
+        }).then(() => {
+          queryClient.invalidateQueries({ queryKey: FINANCE_LOGS_KEY });
+        });
+      }
       toast({ title: "Bolsillo actualizado", description: "La separacion de dinero ya quedo al dia." });
     },
   });
 
   const deleteFinanceReserveMutation = useMutation({
     mutationFn: async (reserveId: string) => {
+      const previousReserve = getReserveFromCache(reserveId);
       const { error } = await financeDb
         .from("pipeline_finance_reserves")
-        .delete()
+        .update({ archived_at: new Date().toISOString() })
         .eq("id", reserveId);
 
       if (error) {
-        throw new Error("No se pudo eliminar el bolsillo.");
+        throw new Error("No se pudo archivar el bolsillo.");
       }
-      return reserveId;
+      return { reserveId, previousReserve };
     },
     onError: (error) => {
       toast({
-        title: "No se pudo eliminar el bolsillo",
+        title: "No se pudo archivar el bolsillo",
         description: getErrorMessage(error, "Intenta nuevamente."),
         variant: "destructive",
       });
     },
-    onSuccess: (reserveId) => {
-      queryClient.setQueryData<PipelineFinanceReserve[]>(
-        FINANCE_RESERVES_KEY,
-        (current = []) => current.filter((reserve) => reserve.id !== reserveId),
-      );
-      toast({ title: "Bolsillo eliminado", description: "La separacion de dinero ya fue retirada." });
+    onSuccess: async ({ reserveId, previousReserve }) => {
+      await queryClient.invalidateQueries({ queryKey: FINANCE_RESERVES_KEY });
+      if (userId && previousReserve) {
+        const archivedReserve = await fetchFinanceReserves().then((items) => items.find((item) => item.id === reserveId) ?? null).catch(() => null);
+        void createFinanceLogEntry(userId, {
+          entityType: "reserve",
+          entityId: reserveId,
+          action: "archive",
+          title: `Bolsillo archivado: ${previousReserve.clientName}`,
+          description: `Se archivó el bolsillo ${previousReserve.clientName}.`,
+          amount: previousReserve.amount,
+          currency: previousReserve.currency,
+          beforeData: toFinanceReserveSnapshot(previousReserve),
+          afterData: archivedReserve ? toFinanceReserveSnapshot(archivedReserve) : null,
+        }).then(() => {
+          queryClient.invalidateQueries({ queryKey: FINANCE_LOGS_KEY });
+        });
+      }
+      toast({ title: "Bolsillo archivado", description: "Podras restaurarlo despues cuando lo necesites." });
+    },
+  });
+
+  const restoreFinanceReserveMutation = useMutation({
+    mutationFn: async (reserveId: string) => {
+      const previousReserve = getReserveFromCache(reserveId);
+      const { data, error } = await financeDb
+        .from("pipeline_finance_reserves")
+        .update({ archived_at: null })
+        .eq("id", reserveId)
+        .select("*")
+        .single();
+
+      if (error || !data) {
+        throw new Error("No se pudo restaurar el bolsillo.");
+      }
+
+      const restoredReserve = mapFinanceReserveRow(data as Record<string, unknown>, []);
+
+      if (restoredReserve.expenseId) {
+        const { error: expenseError } = await financeDb
+          .from("pipeline_finance_expenses")
+          .update({ archived_at: null })
+          .eq("id", restoredReserve.expenseId);
+
+        if (expenseError) {
+          throw new Error("Se restauro el bolsillo, pero no el gasto vinculado.");
+        }
+      }
+
+      return { reserveId, previousReserve };
+    },
+    onError: (error) => {
+      toast({
+        title: "No se pudo restaurar el bolsillo",
+        description: getErrorMessage(error, "Intenta nuevamente."),
+        variant: "destructive",
+      });
+    },
+    onSuccess: async ({ reserveId, previousReserve }) => {
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: FINANCE_EXPENSES_KEY }),
+        queryClient.invalidateQueries({ queryKey: FINANCE_RESERVES_KEY }),
+      ]);
+      if (userId) {
+        const restoredReserve = await fetchFinanceReserveById(reserveId).catch(() => null);
+        if (restoredReserve) {
+          void createFinanceLogEntry(userId, {
+            entityType: "reserve",
+            entityId: reserveId,
+            action: "restore",
+            title: `Bolsillo restaurado: ${restoredReserve.clientName}`,
+            description: `Se devolvió el bolsillo ${restoredReserve.clientName} a la operación activa.`,
+            amount: restoredReserve.amount,
+            currency: restoredReserve.currency,
+            beforeData: previousReserve ? toFinanceReserveSnapshot(previousReserve) : null,
+            afterData: toFinanceReserveSnapshot(restoredReserve),
+          }).then(() => {
+            queryClient.invalidateQueries({ queryKey: FINANCE_LOGS_KEY });
+          });
+        }
+      }
+      toast({ title: "Bolsillo restaurado", description: "La cobertura ya volvio al tablero operativo." });
+    },
+  });
+
+  const revertFinanceLogMutation = useMutation({
+    mutationFn: async (logId: string) => {
+      if (!userId) {
+        throw new Error("No hay sesion activa para revertir el cambio.");
+      }
+
+      const log = (queryClient.getQueryData<PipelineFinanceLog[]>(FINANCE_LOGS_KEY) ?? []).find((item) => item.id === logId) ?? null;
+      if (!log) {
+        throw new Error("No se encontro el log a revertir.");
+      }
+
+      if (log.revertedAt) {
+        throw new Error("Este log ya fue revertido.");
+      }
+
+      if (log.entityType === "expense") {
+        const beforeSnapshot = (log.beforeData ?? null) as { expense?: PipelineFinanceExpense; linkedReserve?: PipelineFinanceReserve | null } | null;
+        const afterSnapshot = (log.afterData ?? null) as { expense?: PipelineFinanceExpense; linkedReserve?: PipelineFinanceReserve | null } | null;
+
+        if (log.action === "create") {
+          if (!afterSnapshot?.expense) {
+            throw new Error("El log no tiene snapshot suficiente para revertir.");
+          }
+
+          await applyExpenseSnapshot({ ...afterSnapshot.expense, archivedAt: new Date().toISOString() });
+          if (afterSnapshot.linkedReserve) {
+            await applyReserveSnapshot({ ...afterSnapshot.linkedReserve, archivedAt: new Date().toISOString() });
+          }
+        } else {
+          if (!beforeSnapshot?.expense) {
+            throw new Error("El log no tiene estado anterior para restaurar.");
+          }
+
+          await applyExpenseSnapshot(beforeSnapshot.expense);
+
+          if (beforeSnapshot.linkedReserve) {
+            await applyReserveSnapshot(beforeSnapshot.linkedReserve);
+          } else if (afterSnapshot?.linkedReserve) {
+            await applyReserveSnapshot({ ...afterSnapshot.linkedReserve, archivedAt: new Date().toISOString() });
+          }
+        }
+      } else if (log.entityType === "reserve") {
+        const beforeSnapshot = (log.beforeData ?? null) as { reserve?: PipelineFinanceReserve } | null;
+        const afterSnapshot = (log.afterData ?? null) as { reserve?: PipelineFinanceReserve } | null;
+
+        if (log.action === "create") {
+          if (!afterSnapshot?.reserve) {
+            throw new Error("El log no tiene snapshot suficiente para revertir.");
+          }
+
+          await applyReserveSnapshot({ ...afterSnapshot.reserve, archivedAt: new Date().toISOString() });
+        } else {
+          if (!beforeSnapshot?.reserve) {
+            throw new Error("El log no tiene estado anterior para restaurar.");
+          }
+
+          await applyReserveSnapshot(beforeSnapshot.reserve);
+        }
+      } else {
+        throw new Error("Por ahora solo se pueden revertir gastos y bolsillos.");
+      }
+
+      const revertLog = await createFinanceLogEntry(userId, {
+        entityType: log.entityType,
+        entityId: log.entityId,
+        action: "revert",
+        title: `Reversion aplicada: ${log.title}`,
+        description: `Se revirtio la operacion registrada el ${log.createdAt.slice(0, 10)}.`,
+        amount: log.amount,
+        currency: log.currency,
+        beforeData: log.afterData,
+        afterData: log.beforeData,
+      });
+
+      const { error: markError } = await financeDb
+        .from("pipeline_finance_logs")
+        .update({
+          reverted_at: new Date().toISOString(),
+          reverted_by_log_id: revertLog?.id ?? null,
+        })
+        .eq("id", logId);
+
+      if (markError) {
+        console.warn("Finance log revert marker failed", markError);
+      }
+
+      return logId;
+    },
+    onError: (error) => {
+      toast({
+        title: "No se pudo revertir el cambio",
+        description: getErrorMessage(error, "Intenta nuevamente."),
+        variant: "destructive",
+      });
+    },
+    onSuccess: async () => {
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: FINANCE_EXPENSES_KEY }),
+        queryClient.invalidateQueries({ queryKey: FINANCE_RESERVES_KEY }),
+        queryClient.invalidateQueries({ queryKey: FINANCE_LOGS_KEY }),
+      ]);
+      toast({ title: "Cambio revertido", description: "El estado anterior ya quedo restaurado en Finance." });
     },
   });
 
@@ -2053,8 +2637,11 @@ export function usePipelineData(
     postDelivery,
     teamTasks,
     financeExpenses,
+    archivedFinanceExpenses,
     financeReserves,
+    archivedFinanceReserves,
     financeHosting,
+    financeLogs,
     financeSettings,
     financeExchangeRateInfo,
     financeMovements,
@@ -2080,10 +2667,13 @@ export function usePipelineData(
     updateFinanceExpense: (expenseId: string, input: PipelineFinanceExpenseUpdateInput) =>
       updateFinanceExpenseMutation.mutateAsync({ movementId: expenseId, input }),
     deleteFinanceExpense: (expenseId: string) => deleteFinanceExpenseMutation.mutateAsync(expenseId),
+    restoreFinanceExpense: (expenseId: string) => restoreFinanceExpenseMutation.mutateAsync(expenseId),
     createFinanceReserve: (input: PipelineFinanceReserveInsertInput) => createFinanceReserveMutation.mutateAsync(input),
     updateFinanceReserve: (reserveId: string, input: PipelineFinanceReserveUpdateInput) =>
       updateFinanceReserveMutation.mutateAsync({ reserveId, input }),
     deleteFinanceReserve: (reserveId: string) => deleteFinanceReserveMutation.mutateAsync(reserveId),
+    restoreFinanceReserve: (reserveId: string) => restoreFinanceReserveMutation.mutateAsync(reserveId),
+    revertFinanceLog: (logId: string) => revertFinanceLogMutation.mutateAsync(logId),
     createFinanceHosting: (input: PipelineFinanceHostingInsertInput) => createFinanceHostingMutation.mutateAsync(input),
     updateFinanceHosting: (hostingId: string, input: PipelineFinanceHostingUpdateInput) =>
       updateFinanceHostingMutation.mutateAsync({ hostingId, input }),
@@ -2094,6 +2684,7 @@ export function usePipelineData(
     updateFinanceMovement: (movementId: string, input: PipelineFinanceMovementUpdateInput) =>
       updateFinanceExpenseMutation.mutateAsync({ movementId, input }),
     deleteFinanceMovement: (movementId: string) => deleteFinanceExpenseMutation.mutateAsync(movementId),
+    restoreFinanceMovement: (movementId: string) => restoreFinanceMovementMutation.mutateAsync(movementId),
     deleteLead: (leadId: string) => deleteLeadMutation.mutateAsync(leadId),
     deleteProject: (projectId: string) => deleteProjectMutation.mutateAsync(projectId),
     deletePostDelivery: (postDeliveryId: string) => deletePostDeliveryMutation.mutateAsync(postDeliveryId),
@@ -2111,9 +2702,12 @@ export function usePipelineData(
       createFinanceExpenseMutation.isPending ||
       updateFinanceExpenseMutation.isPending ||
       deleteFinanceExpenseMutation.isPending ||
+      restoreFinanceExpenseMutation.isPending ||
       createFinanceReserveMutation.isPending ||
       updateFinanceReserveMutation.isPending ||
       deleteFinanceReserveMutation.isPending ||
+      restoreFinanceReserveMutation.isPending ||
+      revertFinanceLogMutation.isPending ||
       createFinanceHostingMutation.isPending ||
       updateFinanceHostingMutation.isPending ||
       deleteFinanceHostingMutation.isPending ||

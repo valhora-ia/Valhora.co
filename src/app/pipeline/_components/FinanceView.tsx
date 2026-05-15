@@ -1,13 +1,16 @@
 import { useMemo, useState } from "react";
 import {
+  Archive,
   CalendarDays,
   ChevronDown,
   ChevronUp,
+  ClipboardList,
   CircleAlert,
   HandCoins,
   Landmark,
   Pencil,
   Plus,
+  RotateCcw,
   ShieldCheck,
   WalletCards,
 } from "lucide-react";
@@ -22,6 +25,7 @@ import {
   PipelineFinanceExpense,
   PipelineFinanceExpenseInsertInput,
   PipelineFinanceHosting,
+  PipelineFinanceLog,
   PipelineFinanceReserve,
   PipelineFinanceReserveInsertInput,
   PipelineLead,
@@ -30,13 +34,16 @@ import {
 import { FinanceExpenseDialog } from "./FinanceExpenseDialog";
 import { FinanceReserveDialog } from "./FinanceReserveDialog";
 
-type FinanceSection = "overview" | "expenses" | "collections" | "variables";
+type FinanceSection = "overview" | "expenses" | "collections" | "variables" | "logs";
 
 interface FinanceViewProps {
   leads: PipelineLead[];
   projects: PipelineProject[];
   expenses: PipelineFinanceExpense[];
+  archivedExpenses: PipelineFinanceExpense[];
   reserves: PipelineFinanceReserve[];
+  archivedReserves: PipelineFinanceReserve[];
+  logs: PipelineFinanceLog[];
   hosting: PipelineFinanceHosting[];
   exchangeRateInfo: FinanceExchangeRateInfo;
   financeSnapshot?: FinanceSnapshot;
@@ -45,9 +52,12 @@ interface FinanceViewProps {
   onCreateExpense: (payload: PipelineFinanceExpenseInsertInput) => Promise<void>;
   onUpdateExpense: (expenseId: string, payload: PipelineFinanceExpenseInsertInput) => Promise<void>;
   onDeleteExpense: (expenseId: string) => Promise<void>;
+  onRestoreExpense: (expenseId: string) => Promise<void>;
   onCreateReserve: (payload: PipelineFinanceReserveInsertInput) => Promise<void>;
   onUpdateReserve: (reserveId: string, payload: PipelineFinanceReserveInsertInput) => Promise<void>;
   onDeleteReserve: (reserveId: string) => Promise<void>;
+  onRestoreReserve: (reserveId: string) => Promise<void>;
+  onRevertLog: (logId: string) => Promise<void>;
 }
 
 interface CollectionItem {
@@ -246,11 +256,58 @@ function EmptyBlock({ title, description }: { title: string; description: string
   );
 }
 
+function getFinanceLogActionLabel(action: PipelineFinanceLog["action"]): string {
+  switch (action) {
+    case "create":
+      return "Creado";
+    case "update":
+      return "Editado";
+    case "archive":
+      return "Archivado";
+    case "restore":
+      return "Restaurado";
+    case "revert":
+      return "Revertido";
+    default:
+      return "Cambio";
+  }
+}
+
+function getFinanceLogEntityLabel(entityType: PipelineFinanceLog["entityType"]): string {
+  switch (entityType) {
+    case "expense":
+      return "Gasto";
+    case "reserve":
+      return "Bolsillo";
+    case "hosting":
+      return "Hosting";
+    case "settings":
+      return "Configuracion";
+    default:
+      return "Operacion";
+  }
+}
+
+function canRevertFinanceLog(log: PipelineFinanceLog): boolean {
+  if (log.revertedAt) {
+    return false;
+  }
+
+  if (!log.beforeData && !log.afterData) {
+    return false;
+  }
+
+  return ["create", "update", "archive", "restore"].includes(log.action);
+}
+
 export function FinanceView({
   leads,
   projects,
   expenses,
+  archivedExpenses,
   reserves,
+  archivedReserves,
+  logs,
   hosting,
   exchangeRateInfo,
   financeSnapshot,
@@ -259,9 +316,12 @@ export function FinanceView({
   onCreateExpense,
   onUpdateExpense,
   onDeleteExpense,
+  onRestoreExpense,
   onCreateReserve,
   onUpdateReserve,
   onDeleteReserve,
+  onRestoreReserve,
+  onRevertLog,
 }: FinanceViewProps) {
   const snapshot = financeSnapshot ?? EMPTY_FINANCE_SNAPSHOT;
   const [expenseDialogOpen, setExpenseDialogOpen] = useState(false);
@@ -270,6 +330,7 @@ export function FinanceView({
   const [reserveToEdit, setReserveToEdit] = useState<PipelineFinanceReserve | null>(null);
   const [expandedPocketIds, setExpandedPocketIds] = useState<Record<string, boolean>>({});
   const [monthsDraftByPocket, setMonthsDraftByPocket] = useState<Record<string, string>>({});
+  const [archivedPanelOpen, setArchivedPanelOpen] = useState<Record<string, boolean>>({});
 
   const projectMap = useMemo(() => new Map(projects.map((project) => [project.id, project])), [projects]);
   const projectByLeadId = useMemo(() => new Map(projects.map((project) => [project.leadId, project])), [projects]);
@@ -315,6 +376,20 @@ export function FinanceView({
   }, [pockets]);
 
   const internalPockets = useMemo(() => pockets.filter((reserve) => !reserve.expenseId), [pockets]);
+  const archivedExpenseIds = useMemo(() => new Set(archivedExpenses.map((expense) => expense.id)), [archivedExpenses]);
+  const archivedSubscriptionExpenses = useMemo(
+    () => archivedExpenses.filter((expense) => expense.frequency !== "one_time"),
+    [archivedExpenses],
+  );
+  const archivedVariableExpenses = useMemo(
+    () => archivedExpenses.filter((expense) => expense.frequency === "one_time"),
+    [archivedExpenses],
+  );
+  const archivedVisibleReserves = useMemo(
+    () =>
+      archivedReserves.filter((reserve) => !reserve.expenseId || !archivedExpenseIds.has(reserve.expenseId)),
+    [archivedExpenseIds, archivedReserves],
+  );
 
   const dueSoonSubscriptions = useMemo(
     () =>
@@ -491,6 +566,10 @@ export function FinanceView({
     setExpandedPocketIds((current) => ({ ...current, [reserveId]: !current[reserveId] }));
   };
 
+  const handleToggleArchivedPanel = (panelId: string) => {
+    setArchivedPanelOpen((current) => ({ ...current, [panelId]: !current[panelId] }));
+  };
+
   const handleAddPocketMonths = async (expense: PipelineFinanceExpense, months: number) => {
     const monthsToAdd = Math.max(1, Math.floor(months));
     const reserve = pocketByExpenseId.get(expense.id) ?? null;
@@ -585,6 +664,132 @@ export function FinanceView({
       icon: <Landmark className="h-4 w-4" />,
     },
   ];
+
+  const renderArchivedExpensesPanel = (
+    panelId: string,
+    title: string,
+    description: string,
+    items: PipelineFinanceExpense[],
+  ) => {
+    if (items.length === 0) {
+      return null;
+    }
+
+    const isOpen = archivedPanelOpen[panelId] ?? false;
+
+    return (
+      <div className={`${SECTION_CARD_CLASS} mt-4 p-4 sm:p-5`}>
+        <button
+          type="button"
+          onClick={() => handleToggleArchivedPanel(panelId)}
+          className="flex w-full items-center justify-between gap-3 text-left"
+        >
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-2">
+              <div className="rounded-full border border-[#223128] bg-[#121517] p-2 text-[#8fd4a6]">
+                <Archive className="h-4 w-4" />
+              </div>
+              <p className="font-michroma text-sm tracking-[0.22em] text-[#d9ffe3]">{title}</p>
+              <StatusPill label={`${items.length}`} tone="neutral" />
+            </div>
+            <p className="mt-2 text-sm text-white/54">{description}</p>
+          </div>
+          {isOpen ? <ChevronUp className="h-4 w-4 text-[#8fd4a6]" /> : <ChevronDown className="h-4 w-4 text-[#8fd4a6]" />}
+        </button>
+
+        {isOpen ? (
+          <div className="mt-4 space-y-3">
+            {items.map((expense) => {
+              const relatedProject = expense.relatedProjectId ? projectMap.get(expense.relatedProjectId) ?? null : null;
+              return (
+                <div key={expense.id} className={`${INNER_CARD_CLASS} flex flex-wrap items-start justify-between gap-4`}>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <p className="truncate font-medium text-white">{expense.name}</p>
+                      <StatusPill label={expense.frequency === "one_time" ? "Variable" : "Fijo"} tone="neutral" />
+                      {relatedProject ? <StatusPill label={`Proyecto ${relatedProject.cliente}`} tone="neutral" /> : null}
+                    </div>
+                    <div className="mt-2 flex flex-wrap gap-3 text-sm text-white/54">
+                      <span>{formatMoneyByCurrency(expense.amount, expense.currency)}</span>
+                      <span>{expense.frequency === "one_time" ? `Fecha ${formatCompactDate(expense.date)}` : `Renueva ${formatCompactDate(expense.date)}`}</span>
+                      <span>Archivado {formatDate(expense.archivedAt ?? expense.updatedAt)}</span>
+                    </div>
+                  </div>
+                  <Button type="button" variant="outline" className={PILL_BUTTON_CLASS} disabled={isSubmitting} onClick={() => void onRestoreExpense(expense.id)}>
+                    <RotateCcw className="mr-2 h-4 w-4" />
+                    Restaurar
+                  </Button>
+                </div>
+              );
+            })}
+          </div>
+        ) : null}
+      </div>
+    );
+  };
+
+  const renderArchivedReservesPanel = (
+    panelId: string,
+    title: string,
+    description: string,
+    items: PipelineFinanceReserve[],
+  ) => {
+    if (items.length === 0) {
+      return null;
+    }
+
+    const isOpen = archivedPanelOpen[panelId] ?? false;
+
+    return (
+      <div className={`${SECTION_CARD_CLASS} mt-4 p-4 sm:p-5`}>
+        <button
+          type="button"
+          onClick={() => handleToggleArchivedPanel(panelId)}
+          className="flex w-full items-center justify-between gap-3 text-left"
+        >
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-2">
+              <div className="rounded-full border border-[#223128] bg-[#121517] p-2 text-[#8fd4a6]">
+                <Archive className="h-4 w-4" />
+              </div>
+              <p className="font-michroma text-sm tracking-[0.22em] text-[#d9ffe3]">{title}</p>
+              <StatusPill label={`${items.length}`} tone="neutral" />
+            </div>
+            <p className="mt-2 text-sm text-white/54">{description}</p>
+          </div>
+          {isOpen ? <ChevronUp className="h-4 w-4 text-[#8fd4a6]" /> : <ChevronDown className="h-4 w-4 text-[#8fd4a6]" />}
+        </button>
+
+        {isOpen ? (
+          <div className="mt-4 space-y-3">
+            {items.map((reserve) => {
+              const relatedProject = reserve.relatedProjectId ? projectMap.get(reserve.relatedProjectId) ?? null : null;
+              return (
+                <div key={reserve.id} className={`${INNER_CARD_CLASS} flex flex-wrap items-start justify-between gap-4`}>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <p className="truncate font-medium text-white">{reserve.clientName}</p>
+                      <StatusPill label="Bolsillo" tone="neutral" />
+                      {relatedProject ? <StatusPill label={`Proyecto ${relatedProject.cliente}`} tone="neutral" /> : null}
+                    </div>
+                    <div className="mt-2 flex flex-wrap gap-3 text-sm text-white/54">
+                      <span>{formatMoneyByCurrency(reserve.amount, reserve.currency)}</span>
+                      <span>Hasta {formatCompactDate(getReserveCoveredUntil(reserve))}</span>
+                      <span>Archivado {formatDate(reserve.archivedAt ?? reserve.updatedAt)}</span>
+                    </div>
+                  </div>
+                  <Button type="button" variant="outline" className={PILL_BUTTON_CLASS} disabled={isSubmitting} onClick={() => void onRestoreReserve(reserve.id)}>
+                    <RotateCcw className="mr-2 h-4 w-4" />
+                    Restaurar
+                  </Button>
+                </div>
+              );
+            })}
+          </div>
+        ) : null}
+      </div>
+    );
+  };
 
   const renderControlSection = () => (
     <section className={`${PAGE_PANEL_CLASS} p-5 sm:p-6`}>
@@ -987,6 +1192,19 @@ export function FinanceView({
             </div>
           </div>
         ) : null}
+
+      {renderArchivedExpensesPanel(
+        "fixed-expenses",
+        "Fijos archivados",
+        "Los gastos fijos archivados salen de caja y cobertura, pero siguen recuperables.",
+        archivedSubscriptionExpenses,
+      )}
+      {renderArchivedReservesPanel(
+        "archived-pockets",
+        "Bolsillos archivados",
+        "Bolsillos manuales o coberturas retiradas que puedes volver a activar despues.",
+        archivedVisibleReserves,
+      )}
     </section>
   );
 
@@ -1139,6 +1357,82 @@ export function FinanceView({
           })
         )}
       </div>
+
+      {renderArchivedExpensesPanel(
+        "variable-expenses",
+        "Variables archivados",
+        "Movimientos puntuales retirados de la lectura principal, pero listos para restaurar.",
+        archivedVariableExpenses,
+      )}
+    </section>
+  );
+
+  const renderLogsSection = () => (
+    <section className={`${PAGE_PANEL_CLASS} p-5 sm:p-6`}>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <p className="font-michroma text-xl tracking-[0.24em] text-[#d9ffe3]">Logs operativos</p>
+          <p className="mt-2 text-sm text-white/58">
+            Historial de cambios que afectaron caja, gastos, bolsillos y control financiero.
+          </p>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <StatusPill label={`${logs.length} evento(s)`} tone="neutral" />
+          <StatusPill
+            label={`${logs.filter((log) => canRevertFinanceLog(log)).length} reversibles`}
+            tone="positive"
+          />
+        </div>
+      </div>
+
+      <div className="mt-5 space-y-3">
+        {logs.length === 0 ? (
+          <EmptyBlock
+            title="Sin logs todavia"
+            description="Cuando empieces a crear, editar, archivar o restaurar elementos, el rastro operativo aparecera aqui."
+          />
+        ) : (
+          logs.map((log) => (
+            <div key={log.id} className={`${SECTION_CARD_CLASS} p-4 sm:p-5`}>
+              <div className="flex flex-wrap items-start justify-between gap-4">
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <div className="rounded-full border border-[#223128] bg-[#121517] p-2 text-[#8fd4a6]">
+                      <ClipboardList className="h-4 w-4" />
+                    </div>
+                    <p className="font-medium text-white">{log.title}</p>
+                    <StatusPill label={getFinanceLogEntityLabel(log.entityType)} tone="neutral" />
+                    <StatusPill label={getFinanceLogActionLabel(log.action)} tone={log.action === "archive" ? "warning" : log.action === "restore" || log.action === "revert" ? "positive" : "neutral"} />
+                    {log.revertedAt ? <StatusPill label="Ya revertido" tone="positive" /> : null}
+                  </div>
+
+                  <div className="mt-3 flex flex-wrap gap-4 text-sm text-white/56">
+                    <span>{formatDate(log.createdAt)}</span>
+                    {log.amount !== null && log.currency ? (
+                      <span>{formatMoneyByCurrency(log.amount, log.currency)}</span>
+                    ) : null}
+                  </div>
+
+                  <p className="mt-3 text-sm leading-6 text-white/62">{log.description}</p>
+                </div>
+
+                {canRevertFinanceLog(log) ? (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    className={PILL_BUTTON_CLASS}
+                    disabled={isSubmitting}
+                    onClick={() => void onRevertLog(log.id)}
+                  >
+                    <RotateCcw className="mr-2 h-4 w-4" />
+                    Revertir
+                  </Button>
+                ) : null}
+              </div>
+            </div>
+          ))
+        )}
+      </div>
     </section>
   );
 
@@ -1161,6 +1455,7 @@ export function FinanceView({
       {section === "expenses" ? renderSubscriptionsSection() : null}
       {section === "collections" ? renderCollectionsSection() : null}
       {section === "variables" ? renderVariableExpensesSection() : null}
+      {section === "logs" ? renderLogsSection() : null}
 
       <FinanceExpenseDialog
         open={expenseDialogOpen}

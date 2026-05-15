@@ -340,7 +340,7 @@ export function FinanceExpenseDialog({
           <DialogFooter className="flex flex-col gap-2 border-t border-[#223128] pt-4 sm:flex-row sm:justify-end">
             {isEditing && onDelete ? (
               <Button type="button" variant="destructive" onClick={() => void onDelete()} disabled={isBusy} className="sm:mr-auto focus-visible:ring-rose-300/28 focus-visible:ring-offset-[#07161b]">
-                Eliminar gasto
+                Archivar gasto
               </Button>
             ) : null}
             <Button

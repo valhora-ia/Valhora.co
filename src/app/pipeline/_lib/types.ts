@@ -75,6 +75,8 @@ export const FINANCE_RESERVE_STATUSES = ["reserved", "pending", "released"] as c
 export const FINANCE_HOSTING_PLANS = ["monthly", "annual"] as const;
 
 export const FINANCE_HOSTING_PAYMENT_STATUSES = ["paid", "pending", "overdue"] as const;
+export const FINANCE_LOG_ENTITY_TYPES = ["expense", "reserve", "hosting", "settings"] as const;
+export const FINANCE_LOG_ACTIONS = ["create", "update", "archive", "restore", "revert"] as const;
 
 export const PIPELINE_TABS = ["comercial", "proyectos", "post-entrega", "finance"] as const;
 
@@ -103,6 +105,8 @@ export type FinanceReserveType = (typeof FINANCE_RESERVE_TYPES)[number];
 export type FinanceReserveStatus = (typeof FINANCE_RESERVE_STATUSES)[number];
 export type FinanceHostingPlan = (typeof FINANCE_HOSTING_PLANS)[number];
 export type FinanceHostingPaymentStatus = (typeof FINANCE_HOSTING_PAYMENT_STATUSES)[number];
+export type FinanceLogEntityType = (typeof FINANCE_LOG_ENTITY_TYPES)[number];
+export type FinanceLogAction = (typeof FINANCE_LOG_ACTIONS)[number];
 export type PipelineTab = (typeof PIPELINE_TABS)[number];
 export type PipelineView = (typeof PIPELINE_VIEWS)[number];
 
@@ -190,6 +194,7 @@ export interface PipelineFinanceExpense {
   id: string;
   createdAt: string;
   updatedAt: string;
+  archivedAt?: string | null;
   ownerUserId: string;
   name: string;
   category: FinanceExpenseCategory;
@@ -219,6 +224,7 @@ export interface PipelineFinanceReserve {
   id: string;
   createdAt: string;
   updatedAt: string;
+  archivedAt?: string | null;
   ownerUserId: string;
   clientName: string;
   reserveType: FinanceReserveType;
@@ -238,6 +244,7 @@ export interface PipelineFinanceHosting {
   id: string;
   createdAt: string;
   updatedAt: string;
+  archivedAt?: string | null;
   ownerUserId: string;
   clientName: string;
   plan: FinanceHostingPlan;
@@ -252,6 +259,23 @@ export interface PipelineFinanceHosting {
 
 export interface PipelineFinanceSettings {
   exchangeRateUsdToCop: number;
+}
+
+export interface PipelineFinanceLog {
+  id: string;
+  createdAt: string;
+  ownerUserId: string;
+  entityType: FinanceLogEntityType;
+  entityId: string | null;
+  action: FinanceLogAction;
+  title: string;
+  description: string;
+  amount: number | null;
+  currency: FinanceCurrency | null;
+  beforeData: Record<string, unknown> | null;
+  afterData: Record<string, unknown> | null;
+  revertedAt: string | null;
+  revertedByLogId: string | null;
 }
 
 export interface FinanceExchangeRateInfo {
