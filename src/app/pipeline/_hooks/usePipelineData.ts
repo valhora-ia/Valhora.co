@@ -1,6 +1,7 @@
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
+import { supabase } from "@/integrations/supabase/client";
 import {
   bulkUpdateLeads,
   createLead,
@@ -73,7 +74,51 @@ const FINANCE_EXPENSES_STORAGE_KEY = "pipeline:finance:expenses";
 const FINANCE_RESERVES_STORAGE_KEY = "pipeline:finance:reserves";
 const FINANCE_HOSTING_STORAGE_KEY = "pipeline:finance:hosting";
 const FINANCE_SETTINGS_STORAGE_KEY = "pipeline:finance:settings";
-const FINANCE_DEFAULTS_MARKER_KEY = "pipeline:finance:defaults-v5";
+type LooseSupabaseResponse = Promise<{ data: unknown; error: { message?: string } | null }>;
+type LooseSupabaseQuery = LooseSupabaseResponse & {
+  select: (...args: unknown[]) => LooseSupabaseQuery;
+  insert: (...args: unknown[]) => LooseSupabaseQuery;
+  update: (...args: unknown[]) => LooseSupabaseQuery;
+  upsert: (...args: unknown[]) => LooseSupabaseQuery;
+  delete: (...args: unknown[]) => LooseSupabaseQuery;
+  order: (...args: unknown[]) => LooseSupabaseQuery;
+  eq: (...args: unknown[]) => LooseSupabaseQuery;
+  limit: (...args: unknown[]) => LooseSupabaseQuery;
+  maybeSingle: () => LooseSupabaseResponse;
+  single: () => LooseSupabaseResponse;
+};
+const financeDb = supabase as unknown as {
+  from: (table: string) => LooseSupabaseQuery;
+};
+
+function normalizeFinanceCategoryFromRemote(category: string): PipelineFinanceExpense["category"] {
+  switch (category) {
+    case "Dominio":
+      return "Dominios";
+    case "Operaciones":
+      return "Operacion";
+    case "Infraestructura":
+    case "Otro":
+      return "Otros";
+    default:
+      return category as PipelineFinanceExpense["category"];
+  }
+}
+
+function normalizeFinanceCategoryToRemote(category: PipelineFinanceExpense["category"]): string {
+  switch (category) {
+    case "Dominios":
+      return "Dominio";
+    case "Operacion":
+    case "Administrativo":
+    case "Retiros socios":
+      return "Operaciones";
+    case "Otros":
+      return "Otro";
+    default:
+      return category;
+  }
+}
 
 async function fetchUsdCopExchangeRate(
   fallbackRate: number,
@@ -199,11 +244,6 @@ function isBrowser(): boolean {
   return typeof window !== "undefined";
 }
 
-function createId(): string {
-  const now = new Date().toISOString();
-  return typeof crypto !== "undefined" && typeof crypto.randomUUID === "function" ? crypto.randomUUID() : now;
-}
-
 function readStoredJson<T>(storageKey: string, fallback: T): T {
   if (!isBrowser()) {
     return fallback;
@@ -219,14 +259,6 @@ function readStoredJson<T>(storageKey: string, fallback: T): T {
   } catch {
     return fallback;
   }
-}
-
-function writeStoredJson(storageKey: string, value: unknown): void {
-  if (!isBrowser()) {
-    return;
-  }
-
-  window.localStorage.setItem(storageKey, JSON.stringify(value));
 }
 
 function readStoredFinanceExpenses(): PipelineFinanceExpense[] {
@@ -334,142 +366,6 @@ function readStoredFinanceSettings(): PipelineFinanceSettings {
   };
 }
 
-function buildFinanceExpenseRecord(
-  ownerUserId: string,
-  input: PipelineFinanceExpenseInsertInput,
-): PipelineFinanceExpense {
-  const now = new Date().toISOString();
-
-  return {
-    id: createId(),
-    createdAt: now,
-    updatedAt: now,
-    ownerUserId,
-    name: input.name,
-    category: input.category,
-    amount: input.amount,
-    currency: input.currency,
-    frequency: input.frequency,
-    status: input.status,
-    date: input.date,
-    subscriptionStartDate: input.subscriptionStartDate ?? null,
-    renewalDay: input.renewalDay ?? null,
-    notes: input.notes?.trim() ?? "",
-    relatedProjectId: input.relatedProjectId ?? null,
-  };
-}
-
-function patchFinanceExpense(
-  current: PipelineFinanceExpense,
-  input: PipelineFinanceExpenseUpdateInput,
-): PipelineFinanceExpense {
-  return {
-    ...current,
-    name: input.name,
-    category: input.category,
-    amount: input.amount,
-    currency: input.currency,
-    frequency: input.frequency,
-    status: input.status,
-    date: input.date,
-    subscriptionStartDate: input.subscriptionStartDate ?? null,
-    renewalDay: input.renewalDay ?? null,
-    notes: input.notes?.trim() ?? "",
-    relatedProjectId: input.relatedProjectId ?? null,
-    updatedAt: new Date().toISOString(),
-  };
-}
-
-function buildFinanceReserveRecord(
-  ownerUserId: string,
-  input: PipelineFinanceReserveInsertInput,
-): PipelineFinanceReserve {
-  const now = new Date().toISOString();
-
-  return {
-    id: createId(),
-    createdAt: now,
-    updatedAt: now,
-    ownerUserId,
-    clientName: input.clientName,
-    reserveType: input.reserveType,
-    expenseId: input.expenseId ?? null,
-    amount: input.amount,
-    currency: input.currency,
-    coverageStartDate: input.coverageStartDate ?? null,
-    coverageMonths: input.coverageMonths ?? null,
-    renewalDate: input.renewalDate ?? null,
-    status: input.status,
-    notes: input.notes?.trim() ?? "",
-    relatedProjectId: input.relatedProjectId ?? null,
-    history: input.history ?? [],
-  };
-}
-
-function patchFinanceReserve(
-  current: PipelineFinanceReserve,
-  input: PipelineFinanceReserveUpdateInput,
-): PipelineFinanceReserve {
-  return {
-    ...current,
-    clientName: input.clientName,
-    reserveType: input.reserveType,
-    expenseId: input.expenseId ?? null,
-    amount: input.amount,
-    currency: input.currency,
-    coverageStartDate: input.coverageStartDate ?? null,
-    coverageMonths: input.coverageMonths ?? null,
-    renewalDate: input.renewalDate ?? null,
-    status: input.status,
-    notes: input.notes?.trim() ?? "",
-    relatedProjectId: input.relatedProjectId ?? null,
-    history: input.history ?? current.history,
-    updatedAt: new Date().toISOString(),
-  };
-}
-
-function buildFinanceHostingRecord(
-  ownerUserId: string,
-  input: PipelineFinanceHostingInsertInput,
-): PipelineFinanceHosting {
-  const now = new Date().toISOString();
-
-  return {
-    id: createId(),
-    createdAt: now,
-    updatedAt: now,
-    ownerUserId,
-    clientName: input.clientName,
-    plan: input.plan,
-    amountCharged: input.amountCharged,
-    currency: input.currency,
-    startDate: input.startDate,
-    renewalDate: input.renewalDate,
-    paymentStatus: input.paymentStatus,
-    notes: input.notes?.trim() ?? "",
-    relatedProjectId: input.relatedProjectId ?? null,
-  };
-}
-
-function patchFinanceHosting(
-  current: PipelineFinanceHosting,
-  input: PipelineFinanceHostingUpdateInput,
-): PipelineFinanceHosting {
-  return {
-    ...current,
-    clientName: input.clientName,
-    plan: input.plan,
-    amountCharged: input.amountCharged,
-    currency: input.currency,
-    startDate: input.startDate,
-    renewalDate: input.renewalDate,
-    paymentStatus: input.paymentStatus,
-    notes: input.notes?.trim() ?? "",
-    relatedProjectId: input.relatedProjectId ?? null,
-    updatedAt: new Date().toISOString(),
-  };
-}
-
 function buildDefaultFinanceExpenses(ownerUserId: string): PipelineFinanceExpense[] {
   const now = new Date().toISOString();
   const today = now.slice(0, 10);
@@ -556,11 +452,385 @@ function buildDefaultFinancePockets(ownerUserId: string): PipelineFinanceReserve
   ];
 }
 
-const readStoredFinanceMovements = readStoredFinanceExpenses;
-const writeStoredFinanceMovements = (movements: PipelineFinanceExpense[]) =>
-  writeStoredJson(FINANCE_EXPENSES_STORAGE_KEY, movements);
-const buildFinanceMovementRecord = buildFinanceExpenseRecord;
-const patchFinanceMovement = patchFinanceExpense;
+function mapFinanceExpenseRow(row: Record<string, unknown>): PipelineFinanceExpense {
+  return {
+    id: String(row.id),
+    createdAt: String(row.created_at),
+    updatedAt: String(row.updated_at),
+    ownerUserId: String(row.owner_user_id),
+    name: String(row.name),
+    category: normalizeFinanceCategoryFromRemote(String(row.category)),
+    amount: Number(row.amount ?? 0),
+    currency: String(row.currency) as PipelineFinanceExpense["currency"],
+    frequency: String(row.frequency) as PipelineFinanceExpense["frequency"],
+    status: String(row.status) as PipelineFinanceExpense["status"],
+    date: row.date ? String(row.date) : "",
+    subscriptionStartDate: row.subscription_start_date ? String(row.subscription_start_date) : null,
+    renewalDay: typeof row.renewal_day === "number" ? row.renewal_day : row.renewal_day ? Number(row.renewal_day) : null,
+    notes: String(row.notes ?? ""),
+    relatedProjectId: row.related_project_id ? String(row.related_project_id) : null,
+  };
+}
+
+function mapFinanceReserveRow(
+  row: Record<string, unknown>,
+  historyRows: Array<Record<string, unknown>>,
+): PipelineFinanceReserve {
+  return {
+    id: String(row.id),
+    createdAt: String(row.created_at),
+    updatedAt: String(row.updated_at),
+    ownerUserId: String(row.owner_user_id),
+    clientName: String(row.client_name),
+    reserveType: String(row.reserve_type) as PipelineFinanceReserve["reserveType"],
+    expenseId: row.expense_id ? String(row.expense_id) : null,
+    amount: Number(row.amount ?? 0),
+    currency: String(row.currency) as PipelineFinanceReserve["currency"],
+    coverageStartDate: row.coverage_start_date ? String(row.coverage_start_date) : null,
+    coverageMonths:
+      typeof row.coverage_months === "number"
+        ? row.coverage_months
+        : row.coverage_months !== null && row.coverage_months !== undefined
+          ? Number(row.coverage_months)
+          : null,
+    renewalDate: row.renewal_date ? String(row.renewal_date) : null,
+    status: String(row.status) as PipelineFinanceReserve["status"],
+    notes: String(row.notes ?? ""),
+    relatedProjectId: row.related_project_id ? String(row.related_project_id) : null,
+    history: historyRows
+      .filter((historyRow) => String(historyRow.reserve_id) === String(row.id))
+      .sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)))
+      .map((historyRow) => ({
+        id: String(historyRow.id),
+        createdAt: String(historyRow.created_at),
+        amount: Number(historyRow.amount ?? 0),
+        currency: String(historyRow.currency) as PipelineFinanceReserve["currency"],
+        monthsAdded:
+          typeof historyRow.months_added === "number"
+            ? historyRow.months_added
+            : historyRow.months_added !== null && historyRow.months_added !== undefined
+              ? Number(historyRow.months_added)
+              : null,
+        coverageStartDate: historyRow.coverage_start_date ? String(historyRow.coverage_start_date) : null,
+        coverageEndDate: historyRow.coverage_end_date ? String(historyRow.coverage_end_date) : null,
+        note: String(historyRow.note ?? ""),
+      })),
+  };
+}
+
+function mapFinanceHostingRow(row: Record<string, unknown>): PipelineFinanceHosting {
+  return {
+    id: String(row.id),
+    createdAt: String(row.created_at),
+    updatedAt: String(row.updated_at),
+    ownerUserId: String(row.owner_user_id),
+    clientName: String(row.client_name),
+    plan: String(row.plan) as PipelineFinanceHosting["plan"],
+    amountCharged: Number(row.amount_charged ?? 0),
+    currency: String(row.currency) as PipelineFinanceHosting["currency"],
+    startDate: String(row.start_date),
+    renewalDate: String(row.renewal_date),
+    paymentStatus: String(row.payment_status) as PipelineFinanceHosting["paymentStatus"],
+    notes: String(row.notes ?? ""),
+    relatedProjectId: row.related_project_id ? String(row.related_project_id) : null,
+  };
+}
+
+function toFinanceExpensePayload(ownerUserId: string, input: PipelineFinanceExpenseInsertInput) {
+  return {
+    owner_user_id: ownerUserId,
+    name: input.name,
+    category: normalizeFinanceCategoryToRemote(input.category),
+    amount: input.amount,
+    currency: input.currency,
+    frequency: input.frequency,
+    status: input.status,
+    date: input.date,
+    subscription_start_date: input.subscriptionStartDate ?? null,
+    renewal_day: input.renewalDay ?? null,
+    notes: input.notes?.trim() ?? "",
+    related_project_id: input.relatedProjectId ?? null,
+  };
+}
+
+function toFinanceReservePayload(ownerUserId: string, input: PipelineFinanceReserveInsertInput) {
+  return {
+    owner_user_id: ownerUserId,
+    client_name: input.clientName,
+    reserve_type: input.reserveType,
+    expense_id: input.expenseId ?? null,
+    amount: input.amount,
+    currency: input.currency,
+    coverage_start_date: input.coverageStartDate ?? null,
+    coverage_months: input.coverageMonths ?? null,
+    renewal_date: input.renewalDate ?? null,
+    status: input.status,
+    notes: input.notes?.trim() ?? "",
+    related_project_id: input.relatedProjectId ?? null,
+  };
+}
+
+function toFinanceHistoryPayload(reserveId: string, history: NonNullable<PipelineFinanceReserveInsertInput["history"]>) {
+  return history.map((entry) => ({
+    id: entry.id,
+    reserve_id: reserveId,
+    created_at: entry.createdAt,
+    amount: entry.amount,
+    currency: entry.currency,
+    months_added: entry.monthsAdded ?? null,
+    coverage_start_date: entry.coverageStartDate ?? null,
+    coverage_end_date: entry.coverageEndDate ?? null,
+    note: entry.note,
+  }));
+}
+
+function toFinanceHostingPayload(ownerUserId: string, input: PipelineFinanceHostingInsertInput) {
+  return {
+    owner_user_id: ownerUserId,
+    client_name: input.clientName,
+    plan: input.plan,
+    amount_charged: input.amountCharged,
+    currency: input.currency,
+    start_date: input.startDate,
+    renewal_date: input.renewalDate,
+    payment_status: input.paymentStatus,
+    notes: input.notes?.trim() ?? "",
+    related_project_id: input.relatedProjectId ?? null,
+  };
+}
+
+function toFinanceExpenseSeedPayload(expense: PipelineFinanceExpense) {
+  return {
+    id: expense.id,
+    created_at: expense.createdAt,
+    updated_at: expense.updatedAt,
+    owner_user_id: expense.ownerUserId,
+    name: expense.name,
+    category: normalizeFinanceCategoryToRemote(expense.category),
+    amount: expense.amount,
+    currency: expense.currency,
+    frequency: expense.frequency,
+    status: expense.status,
+    date: expense.date,
+    subscription_start_date: expense.subscriptionStartDate,
+    renewal_day: expense.renewalDay,
+    notes: expense.notes,
+    related_project_id: expense.relatedProjectId,
+  };
+}
+
+function toFinanceReserveSeedPayload(reserve: PipelineFinanceReserve) {
+  return {
+    id: reserve.id,
+    created_at: reserve.createdAt,
+    updated_at: reserve.updatedAt,
+    owner_user_id: reserve.ownerUserId,
+    client_name: reserve.clientName,
+    reserve_type: reserve.reserveType,
+    expense_id: reserve.expenseId,
+    amount: reserve.amount,
+    currency: reserve.currency,
+    coverage_start_date: reserve.coverageStartDate,
+    coverage_months: reserve.coverageMonths,
+    renewal_date: reserve.renewalDate,
+    status: reserve.status,
+    notes: reserve.notes,
+    related_project_id: reserve.relatedProjectId,
+  };
+}
+
+function toFinanceHostingSeedPayload(hosting: PipelineFinanceHosting) {
+  return {
+    id: hosting.id,
+    created_at: hosting.createdAt,
+    updated_at: hosting.updatedAt,
+    owner_user_id: hosting.ownerUserId,
+    client_name: hosting.clientName,
+    plan: hosting.plan,
+    amount_charged: hosting.amountCharged,
+    currency: hosting.currency,
+    start_date: hosting.startDate,
+    renewal_date: hosting.renewalDate,
+    payment_status: hosting.paymentStatus,
+    notes: hosting.notes,
+    related_project_id: hosting.relatedProjectId,
+  };
+}
+
+async function fetchFinanceExpenses(): Promise<PipelineFinanceExpense[]> {
+  const { data, error } = await financeDb
+    .from("pipeline_finance_expenses")
+    .select("*")
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    throw new Error("No se pudieron leer los gastos fijos.");
+  }
+
+  return ((data ?? []) as Array<Record<string, unknown>>).map(mapFinanceExpenseRow);
+}
+
+async function fetchFinanceReserves(): Promise<PipelineFinanceReserve[]> {
+  const [{ data: reserveData, error: reserveError }, { data: historyData, error: historyError }] = await Promise.all([
+    financeDb.from("pipeline_finance_reserves").select("*").order("created_at", { ascending: false }),
+    financeDb.from("pipeline_finance_reserve_history").select("*").order("created_at", { ascending: false }),
+  ]);
+
+  if (reserveError || historyError) {
+    throw new Error("No se pudieron leer los bolsillos.");
+  }
+
+  const historyRows = (historyData ?? []) as Array<Record<string, unknown>>;
+  return ((reserveData ?? []) as Array<Record<string, unknown>>).map((row) => mapFinanceReserveRow(row, historyRows));
+}
+
+async function fetchFinanceReserveById(reserveId: string): Promise<PipelineFinanceReserve> {
+  const [{ data: reserveData, error: reserveError }, { data: historyData, error: historyError }] = await Promise.all([
+    financeDb.from("pipeline_finance_reserves").select("*").eq("id", reserveId).single(),
+    financeDb.from("pipeline_finance_reserve_history").select("*").eq("reserve_id", reserveId).order("created_at", { ascending: false }),
+  ]);
+
+  if (reserveError || historyError || !reserveData) {
+    throw new Error("No se pudo leer el bolsillo.");
+  }
+
+  return mapFinanceReserveRow(reserveData as Record<string, unknown>, (historyData ?? []) as Array<Record<string, unknown>>);
+}
+
+async function fetchFinanceHosting(): Promise<PipelineFinanceHosting[]> {
+  const { data, error } = await financeDb
+    .from("pipeline_finance_hosting")
+    .select("*")
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    throw new Error("No se pudieron leer los registros de hosting.");
+  }
+
+  return ((data ?? []) as Array<Record<string, unknown>>).map(mapFinanceHostingRow);
+}
+
+async function fetchFinanceSettings(): Promise<PipelineFinanceSettings> {
+  const { data, error } = await financeDb
+    .from("pipeline_finance_settings")
+    .select("*")
+    .limit(1)
+    .maybeSingle();
+
+  if (error) {
+    throw new Error("No se pudo leer la configuracion financiera.");
+  }
+
+  return {
+    exchangeRateUsdToCop:
+      data && Number(data.exchange_rate_usd_to_cop) > 0
+        ? Number(data.exchange_rate_usd_to_cop)
+        : FINANCE_DEFAULT_EXCHANGE_RATE,
+  };
+}
+
+async function ensureFinanceBootstrap(userId: string): Promise<boolean> {
+  const [
+    { data: settingsRow, error: settingsError },
+    { data: expenseRows, error: expenseError },
+    { data: reserveRows, error: reserveError },
+    { data: hostingRows, error: hostingError },
+  ] = await Promise.all([
+    financeDb.from("pipeline_finance_settings").select("id, owner_user_id").eq("owner_user_id", userId).maybeSingle(),
+    financeDb.from("pipeline_finance_expenses").select("id"),
+    financeDb.from("pipeline_finance_reserves").select("id"),
+    financeDb.from("pipeline_finance_hosting").select("id"),
+  ]);
+
+  if (settingsError || expenseError || reserveError || hostingError) {
+    throw new Error("No se pudo preparar Valhora Finance en Supabase.");
+  }
+
+  let didMutate = false;
+
+  if (!settingsRow) {
+    const localSettings = readStoredFinanceSettings();
+    const { error } = await financeDb.from("pipeline_finance_settings").insert({
+      owner_user_id: userId,
+      exchange_rate_usd_to_cop: localSettings.exchangeRateUsdToCop,
+    });
+    if (error) {
+      throw new Error("No se pudo crear la configuracion inicial de Finance.");
+    }
+    didMutate = true;
+  }
+
+  if ((expenseRows ?? []).length === 0) {
+    const localExpenses = readStoredFinanceExpenses();
+    const seededExpenses =
+      localExpenses.length > 0 ? localExpenses : buildDefaultFinanceExpenses(userId);
+
+    if (seededExpenses.length > 0) {
+      const { error } = await financeDb
+        .from("pipeline_finance_expenses")
+        .insert(seededExpenses.map(toFinanceExpenseSeedPayload));
+      if (error) {
+        throw new Error("No se pudieron crear los gastos base de Finance.");
+      }
+      didMutate = true;
+    }
+  }
+
+  if ((reserveRows ?? []).length === 0) {
+    const localReserves = readStoredFinanceReserves();
+    const seededReserves =
+      localReserves.length > 0 ? localReserves : buildDefaultFinancePockets(userId);
+
+    if (seededReserves.length > 0) {
+      const { error } = await financeDb
+        .from("pipeline_finance_reserves")
+        .insert(seededReserves.map(toFinanceReserveSeedPayload));
+      if (error) {
+        throw new Error("No se pudieron crear los bolsillos base de Finance.");
+      }
+
+      const historyEntries = seededReserves.flatMap((reserve) =>
+        reserve.history.map((entry) => ({
+          id: entry.id,
+          reserve_id: reserve.id,
+          created_at: entry.createdAt,
+          amount: entry.amount,
+          currency: entry.currency,
+          months_added: entry.monthsAdded,
+          coverage_start_date: entry.coverageStartDate,
+          coverage_end_date: entry.coverageEndDate,
+          note: entry.note,
+        })),
+      );
+
+      if (historyEntries.length > 0) {
+        const { error: historyError } = await financeDb
+          .from("pipeline_finance_reserve_history")
+          .insert(historyEntries);
+        if (historyError) {
+          throw new Error("No se pudo crear el historial base de bolsillos.");
+        }
+      }
+
+      didMutate = true;
+    }
+  }
+
+  if ((hostingRows ?? []).length === 0) {
+    const localHosting = readStoredFinanceHosting();
+    if (localHosting.length > 0) {
+      const { error } = await financeDb
+        .from("pipeline_finance_hosting")
+        .insert(localHosting.map(toFinanceHostingSeedPayload));
+      if (error) {
+        throw new Error("No se pudo migrar el hosting local a Supabase.");
+      }
+      didMutate = true;
+    }
+  }
+
+  return didMutate;
+}
 
 function getErrorMessage(error: unknown, fallback: string): string {
   if (error instanceof Error && error.message.trim().length > 0) {
@@ -723,6 +993,7 @@ export function usePipelineData(
 ) {
   const queryClient = useQueryClient();
   const { toast } = useToast();
+  const financeBootstrapRef = useRef<string | null>(null);
 
   const userQuery = useQuery({
     queryKey: ["pipeline", "auth-user"],
@@ -763,35 +1034,36 @@ export function usePipelineData(
 
   const financeExpensesQuery = useQuery({
     queryKey: FINANCE_EXPENSES_KEY,
-    queryFn: async () => readStoredFinanceExpenses(),
+    queryFn: fetchFinanceExpenses,
     enabled: Boolean(userQuery.data),
-    staleTime: Number.POSITIVE_INFINITY,
+    staleTime: 1000 * 60 * 5,
   });
 
   const financeReservesQuery = useQuery({
     queryKey: FINANCE_RESERVES_KEY,
-    queryFn: async () => readStoredFinanceReserves(),
+    queryFn: fetchFinanceReserves,
     enabled: Boolean(userQuery.data),
-    staleTime: Number.POSITIVE_INFINITY,
+    staleTime: 1000 * 60 * 5,
   });
 
   const financeHostingQuery = useQuery({
     queryKey: FINANCE_HOSTING_KEY,
-    queryFn: async () => readStoredFinanceHosting(),
+    queryFn: fetchFinanceHosting,
     enabled: Boolean(userQuery.data),
-    staleTime: Number.POSITIVE_INFINITY,
+    staleTime: 1000 * 60 * 5,
   });
 
   const financeSettingsQuery = useQuery({
     queryKey: FINANCE_SETTINGS_KEY,
-    queryFn: async () => readStoredFinanceSettings(),
+    queryFn: fetchFinanceSettings,
     enabled: Boolean(userQuery.data),
-    staleTime: Number.POSITIVE_INFINITY,
+    staleTime: 1000 * 60 * 5,
   });
 
   const financeExchangeRateQuery = useQuery({
     queryKey: FINANCE_EXCHANGE_RATE_KEY,
-    queryFn: async () => fetchUsdCopExchangeRate(readStoredFinanceSettings().exchangeRateUsdToCop),
+    queryFn: async () =>
+      fetchUsdCopExchangeRate(financeSettingsQuery.data?.exchangeRateUsdToCop ?? FINANCE_DEFAULT_EXCHANGE_RATE),
     enabled: Boolean(userQuery.data),
     staleTime: 1000 * 60 * 60 * 6,
     refetchOnWindowFocus: false,
@@ -863,43 +1135,60 @@ export function usePipelineData(
   }, [projects, queryClient, teamTasks, userId]);
 
   useEffect(() => {
-    if (!userId || typeof window === "undefined") {
+    if (!userId) {
       return;
     }
 
-    if (window.localStorage.getItem(FINANCE_DEFAULTS_MARKER_KEY) === "done") {
+    if (financeBootstrapRef.current === userId) {
       return;
     }
 
-    const nextSettings: PipelineFinanceSettings = { exchangeRateUsdToCop: FINANCE_DEFAULT_EXCHANGE_RATE };
-    const seededExpenses = buildDefaultFinanceExpenses(userId);
-    const seededPockets = buildDefaultFinancePockets(userId);
-    const seededHosting: PipelineFinanceHosting[] = [];
+    financeBootstrapRef.current = userId;
 
-    writeStoredJson(FINANCE_SETTINGS_STORAGE_KEY, nextSettings);
-    writeStoredJson(FINANCE_EXPENSES_STORAGE_KEY, seededExpenses);
-    writeStoredJson(FINANCE_RESERVES_STORAGE_KEY, seededPockets);
-    writeStoredJson(FINANCE_HOSTING_STORAGE_KEY, seededHosting);
+    void ensureFinanceBootstrap(userId)
+      .then((didMutate) => {
+        if (!didMutate) {
+          return;
+        }
 
-    queryClient.setQueryData(FINANCE_SETTINGS_KEY, nextSettings);
-    queryClient.setQueryData(FINANCE_EXPENSES_KEY, seededExpenses);
-    queryClient.setQueryData(FINANCE_RESERVES_KEY, seededPockets);
-    queryClient.setQueryData(FINANCE_HOSTING_KEY, seededHosting);
-
-    window.localStorage.setItem(FINANCE_DEFAULTS_MARKER_KEY, "done");
-  }, [queryClient, userId]);
+        queryClient.invalidateQueries({ queryKey: FINANCE_EXPENSES_KEY });
+        queryClient.invalidateQueries({ queryKey: FINANCE_RESERVES_KEY });
+        queryClient.invalidateQueries({ queryKey: FINANCE_HOSTING_KEY });
+        queryClient.invalidateQueries({ queryKey: FINANCE_SETTINGS_KEY });
+      })
+      .catch((error) => {
+        financeBootstrapRef.current = null;
+        toast({
+          title: "No se pudo preparar Finance",
+          description: getErrorMessage(error, "Revisa la conexion con Supabase."),
+          variant: "destructive",
+        });
+      });
+  }, [queryClient, toast, userId]);
 
   useEffect(() => {
-    if (!financeExchangeRateQuery.data || financeExchangeRateQuery.data.isFallback) {
+    if (!userId || !financeExchangeRateQuery.data || financeExchangeRateQuery.data.isFallback) {
       return;
     }
 
-    const nextSettings: PipelineFinanceSettings = {
-      exchangeRateUsdToCop: financeExchangeRateQuery.data.rate,
-    };
-    writeStoredJson(FINANCE_SETTINGS_STORAGE_KEY, nextSettings);
+    const liveRate = financeExchangeRateQuery.data.rate;
+    const currentRate = financeSettingsQuery.data?.exchangeRateUsdToCop ?? 0;
+
+    if (Math.abs(currentRate - liveRate) < 0.01) {
+      return;
+    }
+
+    const nextSettings: PipelineFinanceSettings = { exchangeRateUsdToCop: liveRate };
     queryClient.setQueryData(FINANCE_SETTINGS_KEY, nextSettings);
-  }, [financeExchangeRateQuery.data, queryClient]);
+
+    void financeDb.from("pipeline_finance_settings").upsert(
+      {
+        owner_user_id: userId,
+        exchange_rate_usd_to_cop: liveRate,
+      },
+      { onConflict: "owner_user_id" },
+    );
+  }, [financeExchangeRateQuery.data, financeSettingsQuery.data?.exchangeRateUsdToCop, queryClient, userId]);
 
   const filteredKpis = useMemo(
     () => computeKpis(tab, leads, projects, postDelivery),
@@ -1227,10 +1516,17 @@ export function usePipelineData(
         throw new Error("No hay sesiÃ³n activa para registrar el movimiento.");
       }
 
-      const current = readStoredFinanceMovements();
-      const created = buildFinanceMovementRecord(userId, input);
-      writeStoredFinanceMovements([created, ...current]);
-      return created;
+      const { data, error } = await financeDb
+        .from("pipeline_finance_expenses")
+        .insert(toFinanceExpensePayload(userId, input))
+        .select("*")
+        .single();
+
+      if (error || !data) {
+        throw new Error("No se pudo guardar el movimiento financiero.");
+      }
+
+      return mapFinanceExpenseRow(data as Record<string, unknown>);
     },
     onSuccess: (created) => {
       queryClient.setQueryData<PipelineFinanceMovement[]>(
@@ -1250,38 +1546,24 @@ export function usePipelineData(
 
   const updateFinanceMovementMutation = useMutation({
     mutationFn: async ({ movementId, input }: { movementId: string; input: PipelineFinanceMovementUpdateInput }) => {
-      const current = readStoredFinanceMovements();
-      const updatedItems = current.map((movement) =>
-        movement.id === movementId ? patchFinanceMovement(movement, input) : movement,
-      );
-      const updated = updatedItems.find((movement) => movement.id === movementId);
+      if (!userId) {
+        throw new Error("No hay sesion activa para editar el movimiento.");
+      }
 
-      if (!updated) {
+      const { data, error } = await financeDb
+        .from("pipeline_finance_expenses")
+        .update(toFinanceExpensePayload(userId, input))
+        .eq("id", movementId)
+        .select("*")
+        .single();
+
+      if (error || !data) {
         throw new Error("No se encontrÃ³ el movimiento financiero.");
       }
 
-      writeStoredFinanceMovements(updatedItems);
-      return updated;
+      return mapFinanceExpenseRow(data as Record<string, unknown>);
     },
-    onMutate: async ({ movementId, input }) => {
-      await queryClient.cancelQueries({ queryKey: FINANCE_MOVEMENTS_KEY });
-      const previous = queryClient.getQueryData<PipelineFinanceMovement[]>(FINANCE_MOVEMENTS_KEY);
-
-      queryClient.setQueryData<PipelineFinanceMovement[]>(
-        FINANCE_MOVEMENTS_KEY,
-        (current = []) =>
-          current.map((movement) =>
-            movement.id === movementId ? patchFinanceMovement(movement, input) : movement,
-          ),
-      );
-
-      return { previous };
-    },
-    onError: (error, __, context) => {
-      if (context?.previous) {
-        queryClient.setQueryData(FINANCE_MOVEMENTS_KEY, context.previous);
-      }
-
+    onError: (error) => {
       toast({
         title: "No se pudo editar el movimiento",
         description: getErrorMessage(error, "Intenta nuevamente."),
@@ -1299,31 +1581,29 @@ export function usePipelineData(
 
   const deleteFinanceMovementMutation = useMutation({
     mutationFn: async (movementId: string) => {
-      const current = readStoredFinanceMovements();
-      writeStoredFinanceMovements(current.filter((movement) => movement.id !== movementId));
+      const { error } = await financeDb
+        .from("pipeline_finance_expenses")
+        .delete()
+        .eq("id", movementId);
+
+      if (error) {
+        throw new Error("No se pudo eliminar el movimiento financiero.");
+      }
       return movementId;
     },
-    onMutate: async (movementId) => {
-      await queryClient.cancelQueries({ queryKey: FINANCE_MOVEMENTS_KEY });
-      const previous = queryClient.getQueryData<PipelineFinanceMovement[]>(FINANCE_MOVEMENTS_KEY);
-
-      queryClient.setQueryData<PipelineFinanceMovement[]>(
-        FINANCE_MOVEMENTS_KEY,
-        (current = []) => current.filter((movement) => movement.id !== movementId),
-      );
-
-      return { previous };
-    },
-    onError: (error, __, context) => {
-      if (context?.previous) {
-        queryClient.setQueryData(FINANCE_MOVEMENTS_KEY, context.previous);
-      }
-
+    onError: (error) => {
       toast({
         title: "No se pudo eliminar el movimiento",
         description: getErrorMessage(error, "Intenta nuevamente."),
         variant: "destructive",
       });
+    },
+    onSuccess: (movementId) => {
+      queryClient.setQueryData<PipelineFinanceMovement[]>(
+        FINANCE_MOVEMENTS_KEY,
+        (current = []) => current.filter((movement) => movement.id !== movementId),
+      );
+      toast({ title: "Movimiento eliminado", description: "La caja ya no cuenta este gasto." });
     },
   });
 
@@ -1336,18 +1616,34 @@ export function usePipelineData(
         throw new Error("No hay sesion activa para registrar la reserva.");
       }
 
-      const current = readStoredFinanceReserves();
-      const created = buildFinanceReserveRecord(userId, input);
-      writeStoredJson(FINANCE_RESERVES_STORAGE_KEY, [created, ...current]);
-      return created;
+      const { data, error } = await financeDb
+        .from("pipeline_finance_reserves")
+        .insert(toFinanceReservePayload(userId, input))
+        .select("*")
+        .single();
+
+      if (error || !data) {
+        throw new Error("No se pudo guardar el bolsillo.");
+      }
+
+      if (input.history && input.history.length > 0) {
+        const { error: historyError } = await financeDb
+          .from("pipeline_finance_reserve_history")
+          .insert(toFinanceHistoryPayload(String(data.id), input.history));
+        if (historyError) {
+          throw new Error("Se guardo el bolsillo, pero fallo el historial.");
+        }
+      }
+
+      return fetchFinanceReserveById(String(data.id));
     },
     onSuccess: (created) => {
       queryClient.setQueryData<PipelineFinanceReserve[]>(FINANCE_RESERVES_KEY, (current = []) => [created, ...current]);
-      toast({ title: "Reserva creada", description: "El dinero restringido ya quedo separado en el panel." });
+      toast({ title: "Bolsillo creado", description: "El dinero restringido ya quedo separado en el panel." });
     },
     onError: (error) => {
       toast({
-        title: "No se pudo guardar la reserva",
+        title: "No se pudo guardar el bolsillo",
         description: getErrorMessage(error, "Intenta nuevamente."),
         variant: "destructive",
       });
@@ -1356,35 +1652,42 @@ export function usePipelineData(
 
   const updateFinanceReserveMutation = useMutation({
     mutationFn: async ({ reserveId, input }: { reserveId: string; input: PipelineFinanceReserveUpdateInput }) => {
-      const current = readStoredFinanceReserves();
-      const updatedItems = current.map((reserve) => (reserve.id === reserveId ? patchFinanceReserve(reserve, input) : reserve));
-      const updated = updatedItems.find((reserve) => reserve.id === reserveId);
-
-      if (!updated) {
-        throw new Error("No se encontro la reserva.");
+      if (!userId) {
+        throw new Error("No hay sesion activa para editar el bolsillo.");
       }
 
-      writeStoredJson(FINANCE_RESERVES_STORAGE_KEY, updatedItems);
-      return updated;
-    },
-    onMutate: async ({ reserveId, input }) => {
-      await queryClient.cancelQueries({ queryKey: FINANCE_RESERVES_KEY });
-      const previous = queryClient.getQueryData<PipelineFinanceReserve[]>(FINANCE_RESERVES_KEY);
+      const { error } = await financeDb
+        .from("pipeline_finance_reserves")
+        .update(toFinanceReservePayload(userId, input))
+        .eq("id", reserveId);
 
-      queryClient.setQueryData<PipelineFinanceReserve[]>(
-        FINANCE_RESERVES_KEY,
-        (current = []) => current.map((reserve) => (reserve.id === reserveId ? patchFinanceReserve(reserve, input) : reserve)),
-      );
-
-      return { previous };
-    },
-    onError: (error, __, context) => {
-      if (context?.previous) {
-        queryClient.setQueryData(FINANCE_RESERVES_KEY, context.previous);
+      if (error) {
+        throw new Error("No se encontro el bolsillo.");
       }
 
+      const { error: deleteHistoryError } = await financeDb
+        .from("pipeline_finance_reserve_history")
+        .delete()
+        .eq("reserve_id", reserveId);
+
+      if (deleteHistoryError) {
+        throw new Error("No se pudo actualizar el historial del bolsillo.");
+      }
+
+      if (input.history && input.history.length > 0) {
+        const { error: historyError } = await financeDb
+          .from("pipeline_finance_reserve_history")
+          .insert(toFinanceHistoryPayload(reserveId, input.history));
+        if (historyError) {
+          throw new Error("No se pudo guardar el historial del bolsillo.");
+        }
+      }
+
+      return fetchFinanceReserveById(reserveId);
+    },
+    onError: (error) => {
       toast({
-        title: "No se pudo editar la reserva",
+        title: "No se pudo editar el bolsillo",
         description: getErrorMessage(error, "Intenta nuevamente."),
         variant: "destructive",
       });
@@ -1394,37 +1697,35 @@ export function usePipelineData(
         FINANCE_RESERVES_KEY,
         (current = []) => current.map((reserve) => (reserve.id === updated.id ? updated : reserve)),
       );
-      toast({ title: "Reserva actualizada", description: "La separacion de bolsillos ya quedo al dia." });
+      toast({ title: "Bolsillo actualizado", description: "La separacion de dinero ya quedo al dia." });
     },
   });
 
   const deleteFinanceReserveMutation = useMutation({
     mutationFn: async (reserveId: string) => {
-      const current = readStoredFinanceReserves();
-      writeStoredJson(FINANCE_RESERVES_STORAGE_KEY, current.filter((reserve) => reserve.id !== reserveId));
+      const { error } = await financeDb
+        .from("pipeline_finance_reserves")
+        .delete()
+        .eq("id", reserveId);
+
+      if (error) {
+        throw new Error("No se pudo eliminar el bolsillo.");
+      }
       return reserveId;
     },
-    onMutate: async (reserveId) => {
-      await queryClient.cancelQueries({ queryKey: FINANCE_RESERVES_KEY });
-      const previous = queryClient.getQueryData<PipelineFinanceReserve[]>(FINANCE_RESERVES_KEY);
-
+    onError: (error) => {
+      toast({
+        title: "No se pudo eliminar el bolsillo",
+        description: getErrorMessage(error, "Intenta nuevamente."),
+        variant: "destructive",
+      });
+    },
+    onSuccess: (reserveId) => {
       queryClient.setQueryData<PipelineFinanceReserve[]>(
         FINANCE_RESERVES_KEY,
         (current = []) => current.filter((reserve) => reserve.id !== reserveId),
       );
-
-      return { previous };
-    },
-    onError: (error, __, context) => {
-      if (context?.previous) {
-        queryClient.setQueryData(FINANCE_RESERVES_KEY, context.previous);
-      }
-
-      toast({
-        title: "No se pudo eliminar la reserva",
-        description: getErrorMessage(error, "Intenta nuevamente."),
-        variant: "destructive",
-      });
+      toast({ title: "Bolsillo eliminado", description: "La separacion de dinero ya fue retirada." });
     },
   });
 
@@ -1434,10 +1735,17 @@ export function usePipelineData(
         throw new Error("No hay sesion activa para registrar el hosting.");
       }
 
-      const current = readStoredFinanceHosting();
-      const created = buildFinanceHostingRecord(userId, input);
-      writeStoredJson(FINANCE_HOSTING_STORAGE_KEY, [created, ...current]);
-      return created;
+      const { data, error } = await financeDb
+        .from("pipeline_finance_hosting")
+        .insert(toFinanceHostingPayload(userId, input))
+        .select("*")
+        .single();
+
+      if (error || !data) {
+        throw new Error("No se pudo guardar el registro de hosting.");
+      }
+
+      return mapFinanceHostingRow(data as Record<string, unknown>);
     },
     onSuccess: (created) => {
       queryClient.setQueryData<PipelineFinanceHosting[]>(FINANCE_HOSTING_KEY, (current = []) => [created, ...current]);
@@ -1454,33 +1762,24 @@ export function usePipelineData(
 
   const updateFinanceHostingMutation = useMutation({
     mutationFn: async ({ hostingId, input }: { hostingId: string; input: PipelineFinanceHostingUpdateInput }) => {
-      const current = readStoredFinanceHosting();
-      const updatedItems = current.map((item) => (item.id === hostingId ? patchFinanceHosting(item, input) : item));
-      const updated = updatedItems.find((item) => item.id === hostingId);
+      if (!userId) {
+        throw new Error("No hay sesion activa para editar el hosting.");
+      }
 
-      if (!updated) {
+      const { data, error } = await financeDb
+        .from("pipeline_finance_hosting")
+        .update(toFinanceHostingPayload(userId, input))
+        .eq("id", hostingId)
+        .select("*")
+        .single();
+
+      if (error || !data) {
         throw new Error("No se encontro el registro de hosting.");
       }
 
-      writeStoredJson(FINANCE_HOSTING_STORAGE_KEY, updatedItems);
-      return updated;
+      return mapFinanceHostingRow(data as Record<string, unknown>);
     },
-    onMutate: async ({ hostingId, input }) => {
-      await queryClient.cancelQueries({ queryKey: FINANCE_HOSTING_KEY });
-      const previous = queryClient.getQueryData<PipelineFinanceHosting[]>(FINANCE_HOSTING_KEY);
-
-      queryClient.setQueryData<PipelineFinanceHosting[]>(
-        FINANCE_HOSTING_KEY,
-        (current = []) => current.map((item) => (item.id === hostingId ? patchFinanceHosting(item, input) : item)),
-      );
-
-      return { previous };
-    },
-    onError: (error, __, context) => {
-      if (context?.previous) {
-        queryClient.setQueryData(FINANCE_HOSTING_KEY, context.previous);
-      }
-
+    onError: (error) => {
       toast({
         title: "No se pudo editar el hosting",
         description: getErrorMessage(error, "Intenta nuevamente."),
@@ -1498,41 +1797,57 @@ export function usePipelineData(
 
   const deleteFinanceHostingMutation = useMutation({
     mutationFn: async (hostingId: string) => {
-      const current = readStoredFinanceHosting();
-      writeStoredJson(FINANCE_HOSTING_STORAGE_KEY, current.filter((item) => item.id !== hostingId));
+      const { error } = await financeDb
+        .from("pipeline_finance_hosting")
+        .delete()
+        .eq("id", hostingId);
+
+      if (error) {
+        throw new Error("No se pudo eliminar el hosting.");
+      }
       return hostingId;
     },
-    onMutate: async (hostingId) => {
-      await queryClient.cancelQueries({ queryKey: FINANCE_HOSTING_KEY });
-      const previous = queryClient.getQueryData<PipelineFinanceHosting[]>(FINANCE_HOSTING_KEY);
-
-      queryClient.setQueryData<PipelineFinanceHosting[]>(
-        FINANCE_HOSTING_KEY,
-        (current = []) => current.filter((item) => item.id !== hostingId),
-      );
-
-      return { previous };
-    },
-    onError: (error, __, context) => {
-      if (context?.previous) {
-        queryClient.setQueryData(FINANCE_HOSTING_KEY, context.previous);
-      }
-
+    onError: (error) => {
       toast({
         title: "No se pudo eliminar el hosting",
         description: getErrorMessage(error, "Intenta nuevamente."),
         variant: "destructive",
       });
     },
+    onSuccess: (hostingId) => {
+      queryClient.setQueryData<PipelineFinanceHosting[]>(
+        FINANCE_HOSTING_KEY,
+        (current = []) => current.filter((item) => item.id !== hostingId),
+      );
+      toast({ title: "Hosting eliminado", description: "El ingreso recurrente ya no cuenta en Finance." });
+    },
   });
 
   const updateFinanceSettingsMutation = useMutation({
     mutationFn: async (input: PipelineFinanceSettingsUpdateInput) => {
-      const nextSettings: PipelineFinanceSettings = {
-        exchangeRateUsdToCop: input.exchangeRateUsdToCop,
+      if (!userId) {
+        throw new Error("No hay sesion activa para actualizar la tasa.");
+      }
+
+      const { data, error } = await financeDb
+        .from("pipeline_finance_settings")
+        .upsert(
+          {
+            owner_user_id: userId,
+            exchange_rate_usd_to_cop: input.exchangeRateUsdToCop,
+          },
+          { onConflict: "owner_user_id" },
+        )
+        .select("*")
+        .single();
+
+      if (error || !data) {
+        throw new Error("No se pudo actualizar la tasa.");
+      }
+
+      return {
+        exchangeRateUsdToCop: Number(data.exchange_rate_usd_to_cop),
       };
-      writeStoredJson(FINANCE_SETTINGS_STORAGE_KEY, nextSettings);
-      return nextSettings;
     },
     onMutate: async (input) => {
       await queryClient.cancelQueries({ queryKey: FINANCE_SETTINGS_KEY });
@@ -1554,7 +1869,8 @@ export function usePipelineData(
         variant: "destructive",
       });
     },
-    onSuccess: () => {
+    onSuccess: (nextSettings) => {
+      queryClient.setQueryData(FINANCE_SETTINGS_KEY, nextSettings);
       toast({ title: "Tasa actualizada", description: "Los montos en COP ya usan la nueva referencia." });
     },
   });
