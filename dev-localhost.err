@@ -1,0 +1,127 @@
+Browserslist: browsers data (caniuse-lite) is 11 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+[2m12:14:26 a. m.[22m [31m[1m[vite][22m[39m [31mInternal server error:   x Expected '</', got 'jsx text (
+  |                     )'
+     ,-[C:/Users/juanl/OneDrive/Documents/GitHub/interno/Valhora.co/src/app/pipeline/_components/FinanceView.tsx:330:1]
+ 327 |                           <span className={item.total >= 0 ? "text-emerald-200" : "text-emerald-50"}>
+ 328 |                             {formatCurrency(item.total)}
+ 329 |                           </span>
+ 330 | ,->                     </div>
+ 331 | `->                     <div className="h-2 rounded-full bg-white/6">
+ 332 |                           <div
+ 333 |                             className={item.total >= 0 ? "h-2 rounded-full bg-emerald-400/80" : "h-2 rounded-full bg-emerald-200/80"}
+ 334 |                             style={{
+     `----
+
+
+Caused by:
+    Syntax Error[39m
+  Plugin: [35mvite:react-swc[39m
+  File: [36mC:/Users/juanl/OneDrive/Documents/GitHub/interno/Valhora.co/src/app/pipeline/_components/FinanceView.tsx[39m
+  
+[2m12:14:39 a. m.[22m [31m[1m[vite][22m[39m Pre-transform error:   x Expected '</', got 'jsx text (
+  |                     )'
+     ,-[C:/Users/juanl/OneDrive/Documents/GitHub/interno/Valhora.co/src/app/pipeline/_components/FinanceView.tsx:330:1]
+ 327 |                           <span className={item.total >= 0 ? "text-emerald-200" : "text-emerald-50"}>
+ 328 |                             {formatCurrency(item.total)}
+ 329 |                           </span>
+ 330 | ,->                     </div>
+ 331 | `->                     <div className="h-2 rounded-full bg-white/6">
+ 332 |                           <div
+ 333 |                             className={item.total >= 0 ? "h-2 rounded-full bg-emerald-400/80" : "h-2 rounded-full bg-emerald-200/80"}
+ 334 |                             style={{
+     `----
+
+
+Caused by:
+    Syntax Error
+[2m12:36:49 a. m.[22m [31m[1m[vite][22m[39m Pre-transform error: Failed to load url /src/app/pipeline/_lib/finance.ts (resolved id: C:/Users/juanl/OneDrive/Documents/GitHub/interno/Valhora.co/src/app/pipeline/_lib/finance.ts) in C:/Users/juanl/OneDrive/Documents/GitHub/interno/Valhora.co/src/index.css. Does the file exist?
+[2m3:04:20 p. m.[22m [31m[1m[vite][22m[39m Pre-transform error: Failed to load url /src/app/pipeline/_lib/finance.ts (resolved id: C:/Users/juanl/OneDrive/Documents/GitHub/interno/Valhora.co/src/app/pipeline/_lib/finance.ts) in C:/Users/juanl/OneDrive/Documents/GitHub/interno/Valhora.co/src/app/pipeline/_hooks/usePipelineData.ts. Does the file exist?
+[2m3:04:20 p. m.[22m [31m[1m[vite][22m[39m Pre-transform error: Failed to load url /src/app/pipeline/_lib/finance.ts (resolved id: C:/Users/juanl/OneDrive/Documents/GitHub/interno/Valhora.co/src/app/pipeline/_lib/finance.ts) in C:/Users/juanl/OneDrive/Documents/GitHub/interno/Valhora.co/src/app/pipeline/_hooks/usePipelineData.ts. Does the file exist?
+[2m3:04:20 p. m.[22m [31m[1m[vite][22m[39m Pre-transform error: Failed to load url /src/app/pipeline/_lib/finance.ts (resolved id: C:/Users/juanl/OneDrive/Documents/GitHub/interno/Valhora.co/src/app/pipeline/_lib/finance.ts) in C:/Users/juanl/OneDrive/Documents/GitHub/interno/Valhora.co/src/app/pipeline/_hooks/usePipelineData.ts. Does the file exist?
+[2m9:18:50 p. m.[22m [31m[1m[vite][22m[39m Pre-transform error: Failed to load url /src/app/pipeline/_components/FinanceView.tsx (resolved id: C:/Users/juanl/OneDrive/Documents/GitHub/interno/Valhora.co/src/app/pipeline/_components/FinanceView.tsx) in C:/Users/juanl/OneDrive/Documents/GitHub/interno/Valhora.co/src/app/pipeline/_components/PipelinePage.tsx. Does the file exist?
+[2m9:31:39 p. m.[22m [31m[1m[vite][22m[39m [31mInternal server error:   x Expression expected
+      ,-[C:/Users/juanl/OneDrive/Documents/GitHub/interno/Valhora.co/src/app/pipeline/_components/FinanceView.tsx:1027:1]
+ 1024 |           </div>
+ 1025 |         ) : null}
+ 1026 |       </div>
+ 1027 |     </section>
+      :     ^
+ 1028 |   );
+ 1029 | 
+ 1030 |   const renderCollectionsColumn = (title: string, description: string, items: CollectionItem[]) => (
+      `----
+  x Unterminated regexp literal
+      ,-[C:/Users/juanl/OneDrive/Documents/GitHub/interno/Valhora.co/src/app/pipeline/_components/FinanceView.tsx:1027:1]
+ 1024 |           </div>
+ 1025 |         ) : null}
+ 1026 |       </div>
+ 1027 |     </section>
+      :      ^^^^^^^^^
+ 1028 |   );
+ 1029 | 
+ 1030 |   const renderCollectionsColumn = (title: string, description: string, items: CollectionItem[]) => (
+      `----
+
+
+Caused by:
+    Syntax Error[39m
+  Plugin: [35mvite:react-swc[39m
+  File: [36mC:/Users/juanl/OneDrive/Documents/GitHub/interno/Valhora.co/src/app/pipeline/_components/FinanceView.tsx[39m
+  
+[2m9:32:10 p. m.[22m [31m[1m[vite][22m[39m [31mInternal server error:   x Expression expected
+      ,-[C:/Users/juanl/OneDrive/Documents/GitHub/interno/Valhora.co/src/app/pipeline/_components/FinanceView.tsx:1006:1]
+ 1003 |           </div>
+ 1004 |         ) : null}
+ 1005 |       </div>
+ 1006 |     </section>
+      :     ^
+ 1007 |   );
+ 1008 | 
+ 1009 |   const renderCollectionsColumn = (title: string, description: string, items: CollectionItem[]) => (
+      `----
+  x Unterminated regexp literal
+      ,-[C:/Users/juanl/OneDrive/Documents/GitHub/interno/Valhora.co/src/app/pipeline/_components/FinanceView.tsx:1006:1]
+ 1003 |           </div>
+ 1004 |         ) : null}
+ 1005 |       </div>
+ 1006 |     </section>
+      :      ^^^^^^^^^
+ 1007 |   );
+ 1008 | 
+ 1009 |   const renderCollectionsColumn = (title: string, description: string, items: CollectionItem[]) => (
+      `----
+
+
+Caused by:
+    Syntax Error[39m
+  Plugin: [35mvite:react-swc[39m
+  File: [36mC:/Users/juanl/OneDrive/Documents/GitHub/interno/Valhora.co/src/app/pipeline/_components/FinanceView.tsx[39m
+  
+[2m9:32:27 p. m.[22m [31m[1m[vite][22m[39m Pre-transform error:   x Expression expected
+      ,-[C:/Users/juanl/OneDrive/Documents/GitHub/interno/Valhora.co/src/app/pipeline/_components/FinanceView.tsx:1006:1]
+ 1003 |           </div>
+ 1004 |         ) : null}
+ 1005 |       </div>
+ 1006 |     </section>
+      :     ^
+ 1007 |   );
+ 1008 | 
+ 1009 |   const renderCollectionsColumn = (title: string, description: string, items: CollectionItem[]) => (
+      `----
+  x Unterminated regexp literal
+      ,-[C:/Users/juanl/OneDrive/Documents/GitHub/interno/Valhora.co/src/app/pipeline/_components/FinanceView.tsx:1006:1]
+ 1003 |           </div>
+ 1004 |         ) : null}
+ 1005 |       </div>
+ 1006 |     </section>
+      :      ^^^^^^^^^
+ 1007 |   );
+ 1008 | 
+ 1009 |   const renderCollectionsColumn = (title: string, description: string, items: CollectionItem[]) => (
+      `----
+
+
+Caused by:
+    Syntax Error

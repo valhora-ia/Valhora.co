@@ -286,6 +286,16 @@ export function computeKpis(
     };
   }
 
+  if (tab === "finance") {
+    return {
+      totalCount: 0,
+      totalOpportunities: 0,
+      totalWon: 0,
+      totalPendingCollection: 0,
+      statusCounts: [],
+    };
+  }
+
   const statusMap = new Map<string, number>();
   for (const row of postRows) {
     statusMap.set(row.aceptoMantenimiento ? "Aceptó Mantenimiento" : "Pendiente", (statusMap.get(row.aceptoMantenimiento ? "Aceptó Mantenimiento" : "Pendiente") ?? 0) + 1);

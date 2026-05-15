@@ -1,3 +1,5 @@
+import type { SellerName } from "./sellers";
+
 export const PIPELINE_STATES = [
   "Contacto",
   "Demo",
@@ -47,15 +49,43 @@ export const NEXT_ACTION_OPTIONS = [
   "Cerrar",
 ] as const;
 
-export const PIPELINE_TABS = ["comercial", "proyectos", "post-entrega"] as const;
+export const FINANCE_CURRENCIES = ["COP", "USD"] as const;
+
+export const FINANCE_EXPENSE_CATEGORIES = [
+  "Software",
+  "Dominios",
+  "Hosting",
+  "Nomina",
+  "Marketing",
+  "Impuestos",
+  "Operacion",
+  "Administrativo",
+  "Retiros socios",
+  "Otros",
+] as const;
+
+export const FINANCE_EXPENSE_FREQUENCIES = ["monthly", "annual", "one_time"] as const;
+
+export const FINANCE_EXPENSE_STATUSES = ["active", "pending", "paid", "paused"] as const;
+
+export const FINANCE_RESERVE_TYPES = ["subscription", "domain", "hosting", "lovable", "chatgpt", "buffer", "tax", "custom"] as const;
+
+export const FINANCE_RESERVE_STATUSES = ["reserved", "pending", "released"] as const;
+
+export const FINANCE_HOSTING_PLANS = ["monthly", "annual"] as const;
+
+export const FINANCE_HOSTING_PAYMENT_STATUSES = ["paid", "pending", "overdue"] as const;
+
+export const PIPELINE_TABS = ["comercial", "proyectos", "post-entrega", "finance"] as const;
 
 export const TAB_LABELS: Record<PipelineTab, string> = {
   comercial: "Comercial",
   proyectos: "Proyectos",
   "post-entrega": "Post-Entrega",
+  finance: "Valhora Finance",
 };
 
-export const PIPELINE_VIEWS = ["tabla", "kanban", "calendario", "timeline"] as const;
+export const PIPELINE_VIEWS = ["tabla", "kanban", "calendario", "timeline", "panel"] as const;
 
 export type PipelineState = (typeof PIPELINE_STATES)[number];
 export type ProjectState = (typeof PROJECT_STATES)[number];
@@ -65,6 +95,14 @@ export type PaymentMethod = (typeof PAYMENT_METHOD_OPTIONS)[number];
 export type ProbabilityLevel = (typeof PROBABILITY_LEVEL_OPTIONS)[number];
 export type Priority = (typeof PRIORITY_OPTIONS)[number];
 export type NextAction = (typeof NEXT_ACTION_OPTIONS)[number];
+export type FinanceCurrency = (typeof FINANCE_CURRENCIES)[number];
+export type FinanceExpenseCategory = (typeof FINANCE_EXPENSE_CATEGORIES)[number];
+export type FinanceExpenseFrequency = (typeof FINANCE_EXPENSE_FREQUENCIES)[number];
+export type FinanceExpenseStatus = (typeof FINANCE_EXPENSE_STATUSES)[number];
+export type FinanceReserveType = (typeof FINANCE_RESERVE_TYPES)[number];
+export type FinanceReserveStatus = (typeof FINANCE_RESERVE_STATUSES)[number];
+export type FinanceHostingPlan = (typeof FINANCE_HOSTING_PLANS)[number];
+export type FinanceHostingPaymentStatus = (typeof FINANCE_HOSTING_PAYMENT_STATUSES)[number];
 export type PipelineTab = (typeof PIPELINE_TABS)[number];
 export type PipelineView = (typeof PIPELINE_VIEWS)[number];
 
@@ -136,6 +174,93 @@ export interface PipelinePostDelivery {
   leadNotes?: string;
 }
 
+export interface PipelineTeamTask {
+  id: string;
+  createdAt: string;
+  updatedAt: string;
+  ownerUserId: string;
+  title: string;
+  responsible: SellerName;
+  startDate: string;
+  endDate: string;
+  projectId: string | null;
+}
+
+export interface PipelineFinanceExpense {
+  id: string;
+  createdAt: string;
+  updatedAt: string;
+  ownerUserId: string;
+  name: string;
+  category: FinanceExpenseCategory;
+  amount: number;
+  currency: FinanceCurrency;
+  frequency: FinanceExpenseFrequency;
+  status: FinanceExpenseStatus;
+  date: string;
+  subscriptionStartDate: string | null;
+  renewalDay: number | null;
+  notes: string;
+  relatedProjectId: string | null;
+}
+
+export interface PipelineFinanceReserveHistoryEntry {
+  id: string;
+  createdAt: string;
+  amount: number;
+  currency: FinanceCurrency;
+  monthsAdded: number | null;
+  coverageStartDate: string | null;
+  coverageEndDate: string | null;
+  note: string;
+}
+
+export interface PipelineFinanceReserve {
+  id: string;
+  createdAt: string;
+  updatedAt: string;
+  ownerUserId: string;
+  clientName: string;
+  reserveType: FinanceReserveType;
+  expenseId: string | null;
+  amount: number;
+  currency: FinanceCurrency;
+  coverageStartDate: string | null;
+  coverageMonths: number | null;
+  renewalDate: string | null;
+  status: FinanceReserveStatus;
+  notes: string;
+  relatedProjectId: string | null;
+  history: PipelineFinanceReserveHistoryEntry[];
+}
+
+export interface PipelineFinanceHosting {
+  id: string;
+  createdAt: string;
+  updatedAt: string;
+  ownerUserId: string;
+  clientName: string;
+  plan: FinanceHostingPlan;
+  amountCharged: number;
+  currency: FinanceCurrency;
+  startDate: string;
+  renewalDate: string;
+  paymentStatus: FinanceHostingPaymentStatus;
+  notes: string;
+  relatedProjectId: string | null;
+}
+
+export interface PipelineFinanceSettings {
+  exchangeRateUsdToCop: number;
+}
+
+export interface FinanceExchangeRateInfo {
+  rate: number;
+  date: string | null;
+  source: string;
+  isFallback: boolean;
+}
+
 export type SortDirection = "asc" | "desc";
 
 export type PipelineSortBy =
@@ -169,6 +294,58 @@ export interface PipelineKpis {
   statusCounts: Array<{ estado: string; count: number }>;
 }
 
+export interface FinanceSnapshot {
+  freeCash: number;
+  totalCollected: number;
+  pipelineCollected: number;
+  hostingCollected: number;
+  pendingCollection: number;
+  restrictedMoney: number;
+  reservedDomain: number;
+  reservedHosting: number;
+  reservedLovable: number;
+  reservedChatgpt: number;
+  reservedOperations: number;
+  monthlyFixedExpenses: number;
+  estimatedProfit: number;
+  hostingIncomeMonthly: number;
+  hostingIncomeMonthlyUsd: number;
+  lovableCoverageRatio: number;
+  lovableCoverageGap: number;
+  upcomingCount: number;
+  activeAlertsCount: number;
+  fixedCostsCovered: boolean;
+  activeRecurringClients: number;
+  expensesTrackedCount: number;
+  exchangeRateUsdToCop: number;
+  chatgptMonthlyCost: number;
+  lovableMonthlyCost: number;
+  lovableReservedMonths: number;
+  chatgptReservedMonths: number;
+  alerts: FinanceAlert[];
+  upcomingItems: FinanceUpcomingItem[];
+  statusCounts: Array<{ estado: string; count: number }>;
+}
+
+export interface FinanceAlert {
+  id: string;
+  tone: "critical" | "warning" | "info" | "positive";
+  title: string;
+  description: string;
+  dueDate?: string | null;
+  amount?: number;
+}
+
+export interface FinanceUpcomingItem {
+  id: string;
+  kind: "expense" | "reserve" | "hosting";
+  title: string;
+  subtitle: string;
+  dueDate: string;
+  amount: number;
+  tone: "critical" | "warning" | "info";
+}
+
 export interface ActivityLog {
   id: string;
   ownerUserId: string;
@@ -189,6 +366,7 @@ export interface ViewOption {
 export type ComercialView = "tabla" | "kanban" | "calendario";
 export type ProyectosView = "tabla" | "kanban" | "timeline" | "calendario";
 export type PostEntregaView = "tabla" | "calendario";
+export type FinanceView = "panel";
 
 export const TAB_VIEWS: Record<PipelineTab, readonly ViewOption[]> = {
   comercial: [
@@ -206,6 +384,7 @@ export const TAB_VIEWS: Record<PipelineTab, readonly ViewOption[]> = {
     { value: "tabla", label: "Tabla" },
     { value: "calendario", label: "Calendario" },
   ],
+  finance: [{ value: "panel", label: "Panel" }],
 };
 
 export function isProjectDeveloper(value: string): value is ProjectDeveloper {
@@ -353,6 +532,71 @@ export interface PostDeliveryUpdateInput {
   ofrecioMantenimiento?: boolean;
   aceptoMantenimiento?: boolean;
 }
+
+export interface PipelineTeamTaskInsertInput {
+  title: string;
+  responsible: SellerName;
+  startDate: string;
+  endDate: string;
+  projectId?: string | null;
+}
+
+export type PipelineTeamTaskUpdateInput = PipelineTeamTaskInsertInput;
+
+export interface PipelineFinanceExpenseInsertInput {
+  name: string;
+  category: FinanceExpenseCategory;
+  amount: number;
+  currency: FinanceCurrency;
+  frequency: FinanceExpenseFrequency;
+  status: FinanceExpenseStatus;
+  date: string;
+  subscriptionStartDate?: string | null;
+  renewalDay?: number | null;
+  notes?: string;
+  relatedProjectId?: string | null;
+}
+
+export type PipelineFinanceExpenseUpdateInput = PipelineFinanceExpenseInsertInput;
+
+export interface PipelineFinanceReserveInsertInput {
+  clientName: string;
+  reserveType: FinanceReserveType;
+  expenseId?: string | null;
+  amount: number;
+  currency: FinanceCurrency;
+  coverageStartDate?: string | null;
+  coverageMonths?: number | null;
+  renewalDate?: string | null;
+  status: FinanceReserveStatus;
+  notes?: string;
+  relatedProjectId?: string | null;
+  history?: PipelineFinanceReserveHistoryEntry[];
+}
+
+export type PipelineFinanceReserveUpdateInput = PipelineFinanceReserveInsertInput;
+
+export interface PipelineFinanceHostingInsertInput {
+  clientName: string;
+  plan: FinanceHostingPlan;
+  amountCharged: number;
+  currency: FinanceCurrency;
+  startDate: string;
+  renewalDate: string;
+  paymentStatus: FinanceHostingPaymentStatus;
+  notes?: string;
+  relatedProjectId?: string | null;
+}
+
+export type PipelineFinanceHostingUpdateInput = PipelineFinanceHostingInsertInput;
+
+export interface PipelineFinanceSettingsUpdateInput {
+  exchangeRateUsdToCop: number;
+}
+
+export type PipelineFinanceMovement = PipelineFinanceExpense;
+export type PipelineFinanceMovementInsertInput = PipelineFinanceExpenseInsertInput;
+export type PipelineFinanceMovementUpdateInput = PipelineFinanceExpenseUpdateInput;
 
 export interface BulkLeadPayload {
   action: "change_state" | "assign_seller" | "set_next_action" | "mark_initial_payment";

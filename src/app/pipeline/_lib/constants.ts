@@ -4,6 +4,7 @@ export const DEFAULT_SORT_BY: Record<PipelineTab, PipelineSortBy> = {
   comercial: "updated_at",
   proyectos: "fecha_entrega_estimada",
   "post-entrega": "fecha_follow_up",
+  finance: "updated_at",
 };
 
 export const DEFAULT_FILTERS: PipelineFilters = {

@@ -14,6 +14,7 @@ import { KanbanView } from "./KanbanView";
 import { ProjectKanbanView } from "./ProjectKanbanView";
 import { CalendarView } from "./CalendarView";
 import { TimelineView } from "./TimelineView";
+import { FinanceView } from "./FinanceView";
 import { CreateLeadDialog } from "./CreateLeadDialog";
 import { DetailsDrawer, DrawerEntity } from "./DetailsDrawer";
 import { PipelineDebugBoundary } from "./PipelineDebugBoundary";
@@ -59,6 +60,7 @@ export function PipelinePage() {
   const SIDEBAR_STORAGE_KEY = "pipeline:sidebar-collapsed";
   const navigate = useNavigate();
   const [tab, setTab] = useState<PipelineTab>("comercial");
+  const [financeSection, setFinanceSection] = useState<"overview" | "expenses" | "collections" | "variables">("overview");
   const [isCreateOpen, setIsCreateOpen] = useState(false);
   const [drawerEntity, setDrawerEntity] = useState<DrawerEntity>(null);
   const [visibleLeadColumns, setVisibleLeadColumns] = useState<LeadColumnKey[]>(DEFAULT_LEAD_COLUMNS);
@@ -71,6 +73,7 @@ export function PipelinePage() {
   });
   const [debugEvents, setDebugEvents] = useState<string[]>([]);
   const loadingStartRef = useRef<number | null>(null);
+  const lastPipelineTabRef = useRef<Exclude<PipelineTab, "finance">>("comercial");
   const [loadingElapsedMs, setLoadingElapsedMs] = useState(0);
   const { toast } = useToast();
 
@@ -121,13 +124,28 @@ export function PipelinePage() {
     leads,
     projects,
     postDelivery,
+    teamTasks,
+    financeExpenses,
+    financeReserves,
+    financeHosting,
+    financeExchangeRateInfo,
     activeRows,
     kpis,
+    financeSnapshot,
     filterOptions,
     createLead,
     updateLead,
     updateProject,
     updatePostDelivery,
+    createTeamTask,
+    updateTeamTask,
+    deleteTeamTask,
+    createFinanceExpense,
+    updateFinanceExpense,
+    deleteFinanceExpense,
+    createFinanceReserve,
+    updateFinanceReserve,
+    deleteFinanceReserve,
     deleteLead,
     deleteProject,
     deletePostDelivery,
@@ -157,6 +175,12 @@ export function PipelinePage() {
 
   const isLoadingStuck = isLoading && loadingElapsedMs > 4500;
 
+  useEffect(() => {
+    if (tab !== "finance") {
+      lastPipelineTabRef.current = tab;
+    }
+  }, [tab]);
+
   const canRenderView = useMemo(() => {
     if (tab === "comercial") {
       return ["tabla", "kanban", "calendario"].includes(view);
@@ -166,7 +190,11 @@ export function PipelinePage() {
       return ["tabla", "kanban", "timeline", "calendario"].includes(view);
     }
 
-    return ["tabla", "calendario"].includes(view);
+    if (tab === "post-entrega") {
+      return ["tabla", "calendario"].includes(view);
+    }
+
+    return ["panel"].includes(view);
   }, [tab, view]);
 
   useEffect(() => {
@@ -229,6 +257,28 @@ export function PipelinePage() {
   }, [sidebarCollapsed]);
 
   const renderView = (selectedView: PipelineView) => {
+    if (tab === "finance") {
+      return (
+        <FinanceView
+          leads={leads}
+          projects={projects}
+          expenses={financeExpenses}
+          reserves={financeReserves}
+          hosting={financeHosting}
+          exchangeRateInfo={financeExchangeRateInfo}
+          financeSnapshot={financeSnapshot}
+          section={financeSection}
+          isSubmitting={isMutating}
+          onCreateExpense={createFinanceExpense}
+          onUpdateExpense={updateFinanceExpense}
+          onDeleteExpense={deleteFinanceExpense}
+          onCreateReserve={createFinanceReserve}
+          onUpdateReserve={updateFinanceReserve}
+          onDeleteReserve={deleteFinanceReserve}
+        />
+      );
+    }
+
     if (selectedView === "tabla") {
       return (
         <TableView
@@ -277,6 +327,7 @@ export function PipelinePage() {
       return (
         <TimelineView
           projects={projects}
+          tasks={teamTasks}
           onOpenProject={openProjectDrawer}
           onUpdateProjectDates={async (projectId, payload) => {
             await updateProject(projectId, {
@@ -284,6 +335,9 @@ export function PipelinePage() {
               fechaEntregaEstimada: payload.fechaEntregaEstimada,
             });
           }}
+          onCreateTask={createTeamTask}
+          onUpdateTask={updateTeamTask}
+          onDeleteTask={deleteTeamTask}
         />
       );
     }
@@ -325,12 +379,30 @@ export function PipelinePage() {
     });
   };
 
+  const hasTimelineRows = projects.length > 0 || teamTasks.length > 0;
+  const shouldShowEmptyState =
+    (!isLoading || isLoadingStuck) &&
+    !error &&
+    hasActiveFilters &&
+    (tab === "proyectos" && view === "timeline" ? !hasTimelineRows : activeRows.length === 0);
+  const pageBackgroundClass =
+    tab === "finance"
+      ? "min-h-screen bg-[radial-gradient(circle_at_50%_12%,rgba(30,215,96,0.14)_0%,transparent_34%),linear-gradient(180deg,#030404_0%,#060708_34%,#090b0b_68%,#030404_100%)]"
+      : "min-h-screen bg-[radial-gradient(circle_at_20%_-8%,rgba(108,86,184,0.1)_0%,transparent_34%),radial-gradient(circle_at_84%_0%,rgba(66,102,182,0.08)_0%,transparent_30%),linear-gradient(180deg,#03051f_0%,#040726_42%,#03041b_100%)]";
+
   return (
-    <div className="min-h-screen bg-[radial-gradient(circle_at_20%_-8%,rgba(108,86,184,0.1)_0%,transparent_34%),radial-gradient(circle_at_84%_0%,rgba(66,102,182,0.08)_0%,transparent_30%),linear-gradient(180deg,#03051f_0%,#040726_42%,#03041b_100%)]">
+    <div className={pageBackgroundClass}>
       <div className="flex min-h-screen">
         <PipelineSidebar
           tab={tab}
-          onTabChange={setTab}
+          onModuleChange={(module) => {
+            if (module === "finance") {
+              setTab("finance");
+              return;
+            }
+
+            setTab(lastPipelineTabRef.current);
+          }}
           collapsed={sidebarCollapsed}
         />
 
@@ -339,24 +411,36 @@ export function PipelinePage() {
             tab={tab}
             view={view}
             onViewChange={setView}
+            onTabChange={setTab}
             kpis={kpis}
+            financeSnapshot={financeSnapshot}
+            financeSection={financeSection}
+            onFinanceSectionChange={setFinanceSection}
             onCreateLead={() => setIsCreateOpen(true)}
             onToggleSidebar={() => setSidebarCollapsed((current) => !current)}
           />
 
-          <main className="mx-auto w-full max-w-[1920px] space-y-3 px-3 py-4 sm:space-y-4 sm:px-4 lg:px-6 2xl:px-8">
-        <FiltersBar
-          tab={tab}
-          filters={filters}
-          options={filterOptions}
-          hasActiveFilters={hasActiveFilters}
-          showColumnSelector={tab === "comercial" && view === "tabla"}
-          visibleColumns={visibleLeadColumns}
-          onFilterChange={setFilter}
-          onToggleColumn={toggleLeadColumn}
-          onToggleEstado={toggleEstado}
-          onReset={resetFilters}
-        />
+          <main
+            className={
+              tab === "finance"
+                ? "mx-auto w-full max-w-[1920px] space-y-3 px-3 pb-4 pt-0 sm:space-y-4 sm:px-4 lg:px-6 2xl:px-8"
+                : "mx-auto w-full max-w-[1920px] space-y-3 px-3 py-4 sm:space-y-4 sm:px-4 lg:px-6 2xl:px-8"
+            }
+          >
+        {tab !== "finance" ? (
+          <FiltersBar
+            tab={tab}
+            filters={filters}
+            options={filterOptions}
+            hasActiveFilters={hasActiveFilters}
+            showColumnSelector={tab === "comercial" && view === "tabla"}
+            visibleColumns={visibleLeadColumns}
+            onFilterChange={setFilter}
+            onToggleColumn={toggleLeadColumn}
+            onToggleEstado={toggleEstado}
+            onReset={resetFilters}
+          />
+        ) : null}
 
         {isLoading && !isLoadingStuck ? <LoadingState /> : null}
 
@@ -380,10 +464,9 @@ export function PipelinePage() {
           </div>
         ) : null}
 
-        {(!isLoading || isLoadingStuck) && !error ? (
-          activeRows.length === 0 && hasActiveFilters ? (
+        {shouldShowEmptyState ? (
             <EmptyState onReset={resetFilters} />
-          ) : (
+        ) : (!isLoading || isLoadingStuck) && !error ? (
             <AnimatePresence mode="wait">
               <motion.div
                 key={`${tab}-${view}`}
@@ -395,7 +478,6 @@ export function PipelinePage() {
                 {renderView(canRenderView ? view : "tabla")}
               </motion.div>
             </AnimatePresence>
-          )
         ) : null}
           </main>
         </div>

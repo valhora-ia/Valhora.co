@@ -9,6 +9,8 @@ import {
   PipelineLead,
   PipelinePostDelivery,
   PipelineProject,
+  PipelineTeamTask,
+  PipelineTeamTaskInsertInput,
   PostDeliveryUpdateInput,
   ProjectUpdateInput,
 } from "./types";
@@ -126,6 +128,20 @@ export function mapPostDeliveryRow(row: Record<string, unknown>): PipelinePostDe
   };
 }
 
+export function mapTeamTaskRow(row: Record<string, unknown>): PipelineTeamTask {
+  return {
+    id: String(row.id),
+    createdAt: String(row.created_at),
+    updatedAt: String(row.updated_at),
+    ownerUserId: safeString(row.owner_user_id),
+    title: safeString(row.title) as PipelineTeamTask["title"],
+    responsible: safeString(row.responsible) as PipelineTeamTask["responsible"],
+    startDate: typeof row.start_date === "string" ? row.start_date : "",
+    endDate: typeof row.end_date === "string" ? row.end_date : "",
+    projectId: typeof row.project_id === "string" ? row.project_id : null,
+  };
+}
+
 export function mapActivityRow(row: Record<string, unknown>): ActivityLog {
   return {
     id: String(row.id),
@@ -200,6 +216,16 @@ export function toPostDeliveryPayload(input: PostDeliveryUpdateInput): Record<st
     resultado: sanitizePlainText(input.resultado, 2000),
     ofrecio_mantenimiento: input.ofrecioMantenimiento,
     acepto_mantenimiento: input.aceptoMantenimiento,
+  };
+}
+
+export function toTeamTaskPayload(input: PipelineTeamTaskInsertInput): Record<string, unknown> {
+  return {
+    title: sanitizePlainText(input.title, 140),
+    responsible: sanitizePlainText(input.responsible, 120),
+    start_date: input.startDate,
+    end_date: input.endDate,
+    project_id: input.projectId ?? null,
   };
 }
 

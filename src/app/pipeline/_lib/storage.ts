@@ -16,7 +16,7 @@ export function getStoredView(tab: PipelineTab): PipelineView | null {
     return null;
   }
 
-  if (raw === "tabla" || raw === "kanban" || raw === "calendario" || raw === "timeline") {
+  if (raw === "tabla" || raw === "kanban" || raw === "calendario" || raw === "timeline" || raw === "panel") {
     return raw;
   }
 

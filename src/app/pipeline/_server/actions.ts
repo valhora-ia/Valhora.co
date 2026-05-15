@@ -5,9 +5,11 @@ import {
   mapLeadRow,
   mapPostDeliveryRow,
   mapProjectRow,
+  mapTeamTaskRow,
   toLeadPayload,
   toPostDeliveryPayload,
   toProjectPayload,
+  toTeamTaskPayload,
 } from "../_lib/mappers";
 import {
   ActivityLog,
@@ -19,6 +21,9 @@ import {
   PipelineLead,
   PipelinePostDelivery,
   PipelineProject,
+  PipelineTeamTask,
+  PipelineTeamTaskInsertInput,
+  PipelineTeamTaskUpdateInput,
   PostDeliveryUpdateInput,
   ProjectUpdateInput,
 } from "../_lib/types";
@@ -29,6 +34,7 @@ import {
   postDeliveryUpdateSchema,
   projectUpdateSchema,
   sanitizePlainText,
+  teamTaskInsertSchema,
 } from "../_lib/validation";
 import { isAllowedPipelineEmail } from "../_lib/security";
 
@@ -47,6 +53,8 @@ const DEMO_LEAD_EMAILS = [
   "prisma.demo@valhora.co",
   "horizonte.demo@valhora.co",
 ] as const;
+const TIMELINE_TASKS_STORAGE_KEY = "pipeline:timeline-team-tasks";
+const TEAM_TASKS_REMOTE_TIMEOUT_MS = 4500;
 
 export interface PipelineSeedSummary {
   leads: number;
@@ -133,6 +141,132 @@ function isMissingRpcError(error: unknown, functionName: string): boolean {
     message.includes("not found") ||
     message.includes("schema cache")
   );
+}
+
+function isMissingTableError(error: unknown, tableName: string): boolean {
+  const message = messageFromUnknown(error).toLowerCase();
+  const normalizedName = tableName.toLowerCase();
+  const code =
+    error && typeof error === "object" && "code" in error
+      ? String((error as { code?: unknown }).code ?? "")
+      : "";
+
+  if (code === "PGRST205" || code === "42P01") {
+    return true;
+  }
+
+  if (!message.includes(normalizedName)) {
+    return false;
+  }
+
+  return (
+    message.includes("does not exist") ||
+    message.includes("not found") ||
+    message.includes("schema cache") ||
+    message.includes("relation")
+  );
+}
+
+function shouldUseLocalTeamTasksFallback(error: unknown): boolean {
+  const message = messageFromUnknown(error).toLowerCase();
+
+  if (error instanceof TeamTasksRemoteTimeoutError) {
+    return true;
+  }
+
+  if (isMissingTableError(error, "pipeline_team_tasks")) {
+    return true;
+  }
+
+  if (!message) {
+    return false;
+  }
+
+  if (message.includes("team_tasks_remote_timeout")) {
+    return true;
+  }
+
+  return (
+    message.includes("pipeline_team_tasks") &&
+    (
+      message.includes("schema cache") ||
+      message.includes("column") ||
+      message.includes("does not exist") ||
+      message.includes("not found") ||
+      message.includes("forbidden") ||
+      message.includes("row-level security") ||
+      message.includes("permission denied")
+    )
+  );
+}
+
+class TeamTasksRemoteTimeoutError extends Error {
+  constructor() {
+    super("team_tasks_remote_timeout");
+    this.name = "TeamTasksRemoteTimeoutError";
+  }
+}
+
+async function withTeamTasksTimeout<T>(promise: Promise<T>): Promise<T> {
+  return await Promise.race([
+    promise,
+    new Promise<T>((_, reject) => {
+      globalThis.setTimeout(() => reject(new TeamTasksRemoteTimeoutError()), TEAM_TASKS_REMOTE_TIMEOUT_MS);
+    }),
+  ]);
+}
+
+function canUseBrowserStorage(): boolean {
+  return typeof window !== "undefined" && typeof window.localStorage !== "undefined";
+}
+
+function readLocalTimelineTasks(ownerUserId: string): PipelineTeamTask[] {
+  if (!canUseBrowserStorage()) {
+    return [];
+  }
+
+  const raw = window.localStorage.getItem(TIMELINE_TASKS_STORAGE_KEY);
+  if (!raw) {
+    return [];
+  }
+
+  try {
+    const parsed = JSON.parse(raw) as unknown;
+    if (!Array.isArray(parsed)) {
+      return [];
+    }
+
+    return parsed
+      .filter((item): item is PipelineTeamTask => {
+        if (!item || typeof item !== "object") {
+          return false;
+        }
+
+        const candidate = item as Record<string, unknown>;
+        return (
+          typeof candidate.id === "string" &&
+          typeof candidate.createdAt === "string" &&
+          typeof candidate.updatedAt === "string" &&
+          typeof candidate.ownerUserId === "string" &&
+          typeof candidate.title === "string" &&
+          typeof candidate.responsible === "string" &&
+          typeof candidate.startDate === "string" &&
+          typeof candidate.endDate === "string" &&
+          (candidate.projectId === null || typeof candidate.projectId === "string")
+        );
+      })
+      .filter((item) => item.ownerUserId === ownerUserId);
+  } catch {
+    return [];
+  }
+}
+
+function writeLocalTimelineTasks(tasks: PipelineTeamTask[]): void {
+  if (!canUseBrowserStorage()) {
+    return;
+  }
+
+  window.localStorage.setItem(TIMELINE_TASKS_STORAGE_KEY, JSON.stringify(tasks));
 }
 
 function unwrapRow<T>(data: unknown): T {
@@ -1153,6 +1287,43 @@ export async function fetchPipelineProjects(): Promise<PipelineProject[]> {
   return ((data ?? []) as Array<Record<string, unknown>>).map(mapProjectRow);
 }
 
+export async function fetchPipelineTeamTasks(): Promise<PipelineTeamTask[]> {
+  const user = await getCurrentUser();
+  if (!user || !isAllowedPipelineEmail(user.email)) {
+    return [];
+  }
+
+  if (canUseBrowserStorage()) {
+    return readLocalTimelineTasks(user.id);
+  }
+
+  try {
+    const { data, error } = await withTeamTasksTimeout(
+      db
+        .from("pipeline_team_tasks")
+        .select("*")
+        .order("created_at", { ascending: false })
+        .limit(500),
+    );
+
+    if (error) {
+      if (shouldUseLocalTeamTasksFallback(error)) {
+        return readLocalTimelineTasks(user.id);
+      }
+
+      throw friendlyError("leer tareas del timeline");
+    }
+
+    return ((data ?? []) as Array<Record<string, unknown>>).map(mapTeamTaskRow);
+  } catch (error) {
+    if (shouldUseLocalTeamTasksFallback(error)) {
+      return readLocalTimelineTasks(user.id);
+    }
+
+    throw friendlyError("leer tareas del timeline");
+  }
+}
+
 async function fetchProjectRowById(projectId: string): Promise<Record<string, unknown>> {
   const { data, error } = await db
     .from("pipeline_projects")
@@ -1165,6 +1336,199 @@ async function fetchProjectRowById(projectId: string): Promise<Record<string, un
   }
 
   return (data ?? {}) as Record<string, unknown>;
+}
+
+export async function createPipelineTeamTask(input: PipelineTeamTaskInsertInput): Promise<PipelineTeamTask> {
+  const user = await getCurrentUser();
+  if (!user || !isAllowedPipelineEmail(user.email)) {
+    throw new Error("Tu sesiÃ³n no estÃ¡ autorizada para crear tareas.");
+  }
+
+  const parsed = teamTaskInsertSchema.parse(input);
+  const payload = toTeamTaskPayload(parsed);
+  const insertPayload = {
+    owner_user_id: user.id,
+    ...payload,
+  };
+
+  if (canUseBrowserStorage()) {
+    const now = new Date().toISOString();
+    const created: PipelineTeamTask = {
+      id: globalThis.crypto?.randomUUID?.() ?? `timeline-task-${Date.now()}`,
+      createdAt: now,
+      updatedAt: now,
+      ownerUserId: user.id,
+      title: parsed.title,
+      responsible: parsed.responsible,
+      startDate: parsed.startDate,
+      endDate: parsed.endDate,
+      projectId: parsed.projectId ?? null,
+    };
+    const current = readLocalTimelineTasks(user.id);
+    writeLocalTimelineTasks([created, ...current]);
+    return created;
+  }
+
+  try {
+    const { data, error } = await withTeamTasksTimeout(
+      db.from("pipeline_team_tasks").insert(insertPayload).select("*").single(),
+    );
+
+    if (error) {
+      if (shouldUseLocalTeamTasksFallback(error)) {
+        const now = new Date().toISOString();
+        const created: PipelineTeamTask = {
+          id: globalThis.crypto?.randomUUID?.() ?? `timeline-task-${Date.now()}`,
+          createdAt: now,
+          updatedAt: now,
+          ownerUserId: user.id,
+          title: parsed.title,
+          responsible: parsed.responsible,
+          startDate: parsed.startDate,
+          endDate: parsed.endDate,
+          projectId: parsed.projectId ?? null,
+        };
+        const current = readLocalTimelineTasks(user.id);
+        writeLocalTimelineTasks([created, ...current]);
+        return created;
+      }
+
+      throw toMutationError(error, "crear tarea de timeline");
+    }
+
+    return mapTeamTaskRow((data ?? {}) as Record<string, unknown>);
+  } catch (error) {
+    if (shouldUseLocalTeamTasksFallback(error)) {
+      const now = new Date().toISOString();
+      const created: PipelineTeamTask = {
+        id: globalThis.crypto?.randomUUID?.() ?? `timeline-task-${Date.now()}`,
+        createdAt: now,
+        updatedAt: now,
+        ownerUserId: user.id,
+        title: parsed.title,
+        responsible: parsed.responsible,
+        startDate: parsed.startDate,
+        endDate: parsed.endDate,
+        projectId: parsed.projectId ?? null,
+      };
+      const current = readLocalTimelineTasks(user.id);
+      writeLocalTimelineTasks([created, ...current]);
+      return created;
+    }
+
+    throw toMutationError(error, "crear tarea de timeline");
+  }
+}
+
+export async function updatePipelineTeamTask(
+  taskId: string,
+  input: PipelineTeamTaskUpdateInput,
+): Promise<PipelineTeamTask> {
+  const user = await getCurrentUser();
+  if (!user || !isAllowedPipelineEmail(user.email)) {
+    throw new Error("Tu sesiÃƒÂ³n no estÃƒÂ¡ autorizada para editar tareas.");
+  }
+
+  const normalizedTaskId = taskId.trim();
+  const parsed = teamTaskInsertSchema.parse(input);
+  const payload = toTeamTaskPayload(parsed);
+
+  const updateLocalTask = () => {
+    const current = readLocalTimelineTasks(user.id);
+    const existingTask = current.find((task) => task.id === normalizedTaskId);
+    if (!existingTask) {
+      throw new Error("La tarea ya no existe.");
+    }
+
+    const updated: PipelineTeamTask = {
+      ...existingTask,
+      title: parsed.title,
+      responsible: parsed.responsible,
+      startDate: parsed.startDate,
+      endDate: parsed.endDate,
+      projectId: parsed.projectId ?? null,
+      updatedAt: new Date().toISOString(),
+    };
+
+    writeLocalTimelineTasks(current.map((task) => (task.id === normalizedTaskId ? updated : task)));
+    return updated;
+  };
+
+  if (canUseBrowserStorage()) {
+    return updateLocalTask();
+  }
+
+  if (!UUID_RE.test(normalizedTaskId)) {
+    return updateLocalTask();
+  }
+
+  try {
+    const { data, error } = await withTeamTasksTimeout(
+      db.from("pipeline_team_tasks").update(payload).eq("id", normalizedTaskId).select("*").single(),
+    );
+
+    if (error) {
+      if (shouldUseLocalTeamTasksFallback(error)) {
+        return updateLocalTask();
+      }
+
+      throw toMutationError(error, "editar tarea de timeline");
+    }
+
+    return mapTeamTaskRow((data ?? {}) as Record<string, unknown>);
+  } catch (error) {
+    if (shouldUseLocalTeamTasksFallback(error)) {
+      return updateLocalTask();
+    }
+
+    throw toMutationError(error, "editar tarea de timeline");
+  }
+}
+
+export async function deletePipelineTeamTask(taskId: string): Promise<void> {
+  const user = await getCurrentUser();
+  if (!user || !isAllowedPipelineEmail(user.email)) {
+    throw new Error("Tu sesiÃ³n no estÃ¡ autorizada para eliminar tareas.");
+  }
+
+  if (canUseBrowserStorage()) {
+    const normalizedBrowserTaskId = taskId.trim();
+    const current = readLocalTimelineTasks(user.id);
+    writeLocalTimelineTasks(current.filter((task) => task.id !== normalizedBrowserTaskId));
+    return;
+  }
+
+  const normalizedTaskId = taskId.trim();
+  if (!UUID_RE.test(normalizedTaskId)) {
+    const current = readLocalTimelineTasks(user.id);
+    writeLocalTimelineTasks(current.filter((task) => task.id !== normalizedTaskId));
+    return;
+  }
+
+  const safeTaskId = ensureUuid(normalizedTaskId, "eliminar tarea de timeline");
+  try {
+    const { error } = await withTeamTasksTimeout(
+      db.from("pipeline_team_tasks").delete().eq("id", safeTaskId),
+    );
+
+    if (error) {
+      if (shouldUseLocalTeamTasksFallback(error)) {
+        const current = readLocalTimelineTasks(user.id);
+        writeLocalTimelineTasks(current.filter((task) => task.id !== safeTaskId));
+        return;
+      }
+
+      throw toMutationError(error, "eliminar tarea de timeline");
+    }
+  } catch (error) {
+    if (shouldUseLocalTeamTasksFallback(error)) {
+      const current = readLocalTimelineTasks(user.id);
+      writeLocalTimelineTasks(current.filter((task) => task.id !== safeTaskId));
+      return;
+    }
+
+    throw toMutationError(error, "eliminar tarea de timeline");
+  }
 }
 
 export async function fetchPipelinePostDelivery(): Promise<PipelinePostDelivery[]> {
