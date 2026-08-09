@@ -50,6 +50,329 @@ export type Database = {
         }
         Relationships: []
       }
+      pipeline_finance_expenses: {
+        Row: {
+          amount: number
+          archived_at: string | null
+          category: string
+          created_at: string
+          currency: string
+          date: string
+          frequency: string
+          id: string
+          name: string
+          notes: string
+          owner_user_id: string
+          related_project_id: string | null
+          renewal_day: number | null
+          status: string
+          subscription_start_date: string | null
+          updated_at: string
+        }
+        Insert: {
+          amount: number
+          archived_at?: string | null
+          category: string
+          created_at?: string
+          currency: string
+          date: string
+          frequency: string
+          id?: string
+          name: string
+          notes?: string
+          owner_user_id: string
+          related_project_id?: string | null
+          renewal_day?: number | null
+          status: string
+          subscription_start_date?: string | null
+          updated_at?: string
+        }
+        Update: {
+          amount?: number
+          archived_at?: string | null
+          category?: string
+          created_at?: string
+          currency?: string
+          date?: string
+          frequency?: string
+          id?: string
+          name?: string
+          notes?: string
+          owner_user_id?: string
+          related_project_id?: string | null
+          renewal_day?: number | null
+          status?: string
+          subscription_start_date?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pipeline_finance_expenses_related_project_id_fkey"
+            columns: ["related_project_id"]
+            isOneToOne: false
+            referencedRelation: "pipeline_projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      pipeline_finance_hosting: {
+        Row: {
+          amount_charged: number
+          archived_at: string | null
+          client_name: string
+          created_at: string
+          currency: string
+          id: string
+          notes: string
+          owner_user_id: string
+          payment_status: string
+          plan: string
+          related_project_id: string | null
+          renewal_date: string
+          start_date: string
+          updated_at: string
+        }
+        Insert: {
+          amount_charged: number
+          archived_at?: string | null
+          client_name: string
+          created_at?: string
+          currency: string
+          id?: string
+          notes?: string
+          owner_user_id: string
+          payment_status: string
+          plan: string
+          related_project_id?: string | null
+          renewal_date: string
+          start_date: string
+          updated_at?: string
+        }
+        Update: {
+          amount_charged?: number
+          archived_at?: string | null
+          client_name?: string
+          created_at?: string
+          currency?: string
+          id?: string
+          notes?: string
+          owner_user_id?: string
+          payment_status?: string
+          plan?: string
+          related_project_id?: string | null
+          renewal_date?: string
+          start_date?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pipeline_finance_hosting_related_project_id_fkey"
+            columns: ["related_project_id"]
+            isOneToOne: false
+            referencedRelation: "pipeline_projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      pipeline_finance_logs: {
+        Row: {
+          action: string
+          after_data: Json | null
+          amount: number | null
+          before_data: Json | null
+          created_at: string
+          currency: string | null
+          description: string
+          entity_id: string | null
+          entity_type: string
+          id: string
+          owner_user_id: string
+          reverted_at: string | null
+          reverted_by_log_id: string | null
+          title: string
+        }
+        Insert: {
+          action: string
+          after_data?: Json | null
+          amount?: number | null
+          before_data?: Json | null
+          created_at?: string
+          currency?: string | null
+          description?: string
+          entity_id?: string | null
+          entity_type: string
+          id?: string
+          owner_user_id: string
+          reverted_at?: string | null
+          reverted_by_log_id?: string | null
+          title: string
+        }
+        Update: {
+          action?: string
+          after_data?: Json | null
+          amount?: number | null
+          before_data?: Json | null
+          created_at?: string
+          currency?: string | null
+          description?: string
+          entity_id?: string | null
+          entity_type?: string
+          id?: string
+          owner_user_id?: string
+          reverted_at?: string | null
+          reverted_by_log_id?: string | null
+          title?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pipeline_finance_logs_reverted_by_log_id_fkey"
+            columns: ["reverted_by_log_id"]
+            isOneToOne: false
+            referencedRelation: "pipeline_finance_logs"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      pipeline_finance_reserve_history: {
+        Row: {
+          amount: number
+          coverage_end_date: string | null
+          coverage_start_date: string | null
+          created_at: string
+          currency: string
+          id: string
+          months_added: number | null
+          note: string
+          reserve_id: string
+        }
+        Insert: {
+          amount: number
+          coverage_end_date?: string | null
+          coverage_start_date?: string | null
+          created_at?: string
+          currency: string
+          id?: string
+          months_added?: number | null
+          note?: string
+          reserve_id: string
+        }
+        Update: {
+          amount?: number
+          coverage_end_date?: string | null
+          coverage_start_date?: string | null
+          created_at?: string
+          currency?: string
+          id?: string
+          months_added?: number | null
+          note?: string
+          reserve_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pipeline_finance_reserve_history_reserve_id_fkey"
+            columns: ["reserve_id"]
+            isOneToOne: false
+            referencedRelation: "pipeline_finance_reserves"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      pipeline_finance_reserves: {
+        Row: {
+          amount: number
+          archived_at: string | null
+          client_name: string
+          coverage_months: number | null
+          coverage_start_date: string | null
+          created_at: string
+          currency: string
+          expense_id: string | null
+          id: string
+          notes: string
+          owner_user_id: string
+          related_project_id: string | null
+          renewal_date: string | null
+          reserve_type: string
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          amount: number
+          archived_at?: string | null
+          client_name: string
+          coverage_months?: number | null
+          coverage_start_date?: string | null
+          created_at?: string
+          currency: string
+          expense_id?: string | null
+          id?: string
+          notes?: string
+          owner_user_id: string
+          related_project_id?: string | null
+          renewal_date?: string | null
+          reserve_type: string
+          status: string
+          updated_at?: string
+        }
+        Update: {
+          amount?: number
+          archived_at?: string | null
+          client_name?: string
+          coverage_months?: number | null
+          coverage_start_date?: string | null
+          created_at?: string
+          currency?: string
+          expense_id?: string | null
+          id?: string
+          notes?: string
+          owner_user_id?: string
+          related_project_id?: string | null
+          renewal_date?: string | null
+          reserve_type?: string
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pipeline_finance_reserves_expense_id_fkey"
+            columns: ["expense_id"]
+            isOneToOne: false
+            referencedRelation: "pipeline_finance_expenses"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "pipeline_finance_reserves_related_project_id_fkey"
+            columns: ["related_project_id"]
+            isOneToOne: false
+            referencedRelation: "pipeline_projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      pipeline_finance_settings: {
+        Row: {
+          created_at: string
+          exchange_rate_usd_to_cop: number
+          id: string
+          owner_user_id: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          exchange_rate_usd_to_cop: number
+          id?: string
+          owner_user_id: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          exchange_rate_usd_to_cop?: number
+          id?: string
+          owner_user_id?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       pipeline_leads: {
         Row: {
           ciudad: string | null
@@ -239,6 +562,50 @@ export type Database = {
             columns: ["lead_id"]
             isOneToOne: true
             referencedRelation: "pipeline_leads"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      pipeline_team_tasks: {
+        Row: {
+          created_at: string
+          end_date: string
+          id: string
+          owner_user_id: string
+          project_id: string | null
+          responsible: string
+          start_date: string
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          end_date: string
+          id?: string
+          owner_user_id: string
+          project_id?: string | null
+          responsible: string
+          start_date: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          end_date?: string
+          id?: string
+          owner_user_id?: string
+          project_id?: string | null
+          responsible?: string
+          start_date?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pipeline_team_tasks_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "pipeline_projects"
             referencedColumns: ["id"]
           },
         ]
