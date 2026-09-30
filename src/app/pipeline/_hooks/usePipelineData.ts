@@ -42,6 +42,9 @@ import {
   PipelineFinanceHostingInsertInput,
   PipelineFinanceHostingUpdateInput,
   PipelineFinanceLog,
+  PipelineFinanceMovement,
+  PipelineFinanceMovementInsertInput,
+  PipelineFinanceMovementUpdateInput,
   PipelineFinanceReserve,
   PipelineFinanceReserveInsertInput,
   PipelineFinanceReserveUpdateInput,
@@ -703,9 +706,8 @@ function reserveToUpdateInput(reserve: PipelineFinanceReserve): PipelineFinanceR
   };
 }
 
-function toFinanceExpenseSeedPayload(expense: PipelineFinanceExpense) {
+function toFinanceExpenseSeedPayload(expense: Omit<PipelineFinanceExpense, "id">) {
   return {
-    id: expense.id,
     created_at: expense.createdAt,
     updated_at: expense.updatedAt,
     owner_user_id: expense.ownerUserId,
@@ -723,9 +725,8 @@ function toFinanceExpenseSeedPayload(expense: PipelineFinanceExpense) {
   };
 }
 
-function toFinanceReserveSeedPayload(reserve: PipelineFinanceReserve) {
+function toFinanceReserveSeedPayload(reserve: Omit<PipelineFinanceReserve, "id">) {
   return {
-    id: reserve.id,
     created_at: reserve.createdAt,
     updated_at: reserve.updatedAt,
     owner_user_id: reserve.ownerUserId,
@@ -1740,7 +1741,7 @@ export function usePipelineData(
         variant: "destructive",
       });
     },
-    onSuccess: ({ updatedExpense, previousExpense, previousLinkedReserve }) => {
+    onSuccess: (updated) => {
       queryClient.setQueryData<PipelineTeamTask[]>(
         TEAM_TASKS_KEY,
         (current = []) => current.map((task) => (task.id === updated.id ? updated : task)),
