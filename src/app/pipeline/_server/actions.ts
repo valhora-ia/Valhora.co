@@ -207,7 +207,7 @@ class TeamTasksRemoteTimeoutError extends Error {
   }
 }
 
-async function withTeamTasksTimeout<T>(promise: Promise<T>): Promise<T> {
+async function withTeamTasksTimeout<T>(promise: PromiseLike<T>): Promise<T> {
   return await Promise.race([
     promise,
     new Promise<T>((_, reject) => {
