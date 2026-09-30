@@ -38,9 +38,9 @@ interface FinanceReserveDialogProps {
   projects: PipelineProject[];
   reserveToEdit?: PipelineFinanceReserve | null;
   isSubmitting?: boolean;
-  onDelete?: (() => Promise<void>) | undefined;
+  onDelete?: (() => Promise<unknown>) | undefined;
   onOpenChange: (open: boolean) => void;
-  onSubmit: (payload: PipelineFinanceReserveInsertInput) => Promise<void>;
+  onSubmit: (payload: PipelineFinanceReserveInsertInput) => Promise<unknown>;
 }
 
 interface DraftState {
@@ -182,7 +182,7 @@ export function FinanceReserveDialog({
     try {
       setSubmitting(true);
       setError("");
-      await onSubmit(parsed.data);
+      await onSubmit(parsed.data as PipelineFinanceReserveInsertInput);
       onOpenChange(false);
     } catch (submitError) {
       setError(submitError instanceof Error ? submitError.message : "No se pudo guardar el bolsillo.");

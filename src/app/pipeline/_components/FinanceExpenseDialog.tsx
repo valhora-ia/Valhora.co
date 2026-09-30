@@ -36,9 +36,9 @@ interface FinanceExpenseDialogProps {
   projects: PipelineProject[];
   expenseToEdit?: PipelineFinanceExpense | null;
   isSubmitting?: boolean;
-  onDelete?: (() => Promise<void>) | undefined;
+  onDelete?: (() => Promise<unknown>) | undefined;
   onOpenChange: (open: boolean) => void;
-  onSubmit: (payload: PipelineFinanceExpenseInsertInput) => Promise<void>;
+  onSubmit: (payload: PipelineFinanceExpenseInsertInput) => Promise<unknown>;
 }
 
 interface DraftState {
@@ -139,7 +139,7 @@ export function FinanceExpenseDialog({
     try {
       setSubmitting(true);
       setError("");
-      await onSubmit(parsed.data);
+      await onSubmit(parsed.data as PipelineFinanceExpenseInsertInput);
       onOpenChange(false);
     } catch (submitError) {
       setError(submitError instanceof Error ? submitError.message : "No se pudo guardar el gasto.");

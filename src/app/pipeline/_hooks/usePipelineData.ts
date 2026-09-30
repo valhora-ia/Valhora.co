@@ -42,6 +42,9 @@ import {
   PipelineFinanceHostingInsertInput,
   PipelineFinanceHostingUpdateInput,
   PipelineFinanceLog,
+  PipelineFinanceMovement,
+  PipelineFinanceMovementInsertInput,
+  PipelineFinanceMovementUpdateInput,
   PipelineFinanceReserve,
   PipelineFinanceReserveInsertInput,
   PipelineFinanceReserveUpdateInput,
@@ -264,7 +267,7 @@ function readStoredJson<T>(storageKey: string, fallback: T): T {
 }
 
 function readStoredFinanceExpenses(): PipelineFinanceExpense[] {
-  const parsed = readStoredJson<unknown[]>(FINANCE_EXPENSES_STORAGE_KEY, []);
+  const parsed = readStoredJson<any[]>(FINANCE_EXPENSES_STORAGE_KEY, []);
   if (!Array.isArray(parsed)) {
     return [];
   }
@@ -293,7 +296,7 @@ function readStoredFinanceExpenses(): PipelineFinanceExpense[] {
 }
 
 function readStoredFinanceReserves(): PipelineFinanceReserve[] {
-  const parsed = readStoredJson<unknown[]>(FINANCE_RESERVES_STORAGE_KEY, []);
+  const parsed = readStoredJson<any[]>(FINANCE_RESERVES_STORAGE_KEY, []);
   if (!Array.isArray(parsed)) {
     return [];
   }
@@ -336,7 +339,7 @@ function readStoredFinanceReserves(): PipelineFinanceReserve[] {
 }
 
 function readStoredFinanceHosting(): PipelineFinanceHosting[] {
-  const parsed = readStoredJson<unknown[]>(FINANCE_HOSTING_STORAGE_KEY, []);
+  const parsed = readStoredJson<any[]>(FINANCE_HOSTING_STORAGE_KEY, []);
   if (!Array.isArray(parsed)) {
     return [];
   }
@@ -703,9 +706,8 @@ function reserveToUpdateInput(reserve: PipelineFinanceReserve): PipelineFinanceR
   };
 }
 
-function toFinanceExpenseSeedPayload(expense: PipelineFinanceExpense) {
+function toFinanceExpenseSeedPayload(expense: Omit<PipelineFinanceExpense, "id">) {
   return {
-    id: expense.id,
     created_at: expense.createdAt,
     updated_at: expense.updatedAt,
     owner_user_id: expense.ownerUserId,
@@ -723,9 +725,8 @@ function toFinanceExpenseSeedPayload(expense: PipelineFinanceExpense) {
   };
 }
 
-function toFinanceReserveSeedPayload(reserve: PipelineFinanceReserve) {
+function toFinanceReserveSeedPayload(reserve: Omit<PipelineFinanceReserve, "id">) {
   return {
-    id: reserve.id,
     created_at: reserve.createdAt,
     updated_at: reserve.updatedAt,
     owner_user_id: reserve.ownerUserId,
@@ -827,8 +828,8 @@ async function fetchFinanceSettings(): Promise<PipelineFinanceSettings> {
 
   return {
     exchangeRateUsdToCop:
-      data && Number(data.exchange_rate_usd_to_cop) > 0
-        ? Number(data.exchange_rate_usd_to_cop)
+      data && Number((data as Record<string, unknown>).exchange_rate_usd_to_cop) > 0
+        ? Number((data as Record<string, unknown>).exchange_rate_usd_to_cop)
         : FINANCE_DEFAULT_EXCHANGE_RATE,
   };
 }
@@ -924,7 +925,7 @@ async function ensureFinanceBootstrap(userId: string): Promise<boolean> {
     didMutate = true;
   }
 
-  if ((expenseRows ?? []).length === 0) {
+  if (((expenseRows ?? []) as unknown[]).length === 0) {
     const seededExpenses = buildDefaultFinanceExpenses(userId);
 
     if (seededExpenses.length > 0) {
@@ -960,7 +961,7 @@ async function ensureFinanceBootstrap(userId: string): Promise<boolean> {
     }
   }
 
-  if ((reserveRows ?? []).length === 0) {
+  if (((reserveRows ?? []) as unknown[]).length === 0) {
     const seededReserves = buildDefaultFinancePockets(userId);
 
     if (seededReserves.length > 0) {
@@ -1005,7 +1006,7 @@ async function ensureFinanceBootstrap(userId: string): Promise<boolean> {
     }
   }
 
-  if ((hostingRows ?? []).length === 0) {
+  if (((hostingRows ?? []) as unknown[]).length === 0) {
     void hostingRows;
   }
 
@@ -1740,7 +1741,7 @@ export function usePipelineData(
         variant: "destructive",
       });
     },
-    onSuccess: ({ updatedExpense, previousExpense, previousLinkedReserve }) => {
+    onSuccess: (updated) => {
       queryClient.setQueryData<PipelineTeamTask[]>(
         TEAM_TASKS_KEY,
         (current = []) => current.map((task) => (task.id === updated.id ? updated : task)),
@@ -2024,13 +2025,13 @@ export function usePipelineData(
       if (input.history && input.history.length > 0) {
         const { error: historyError } = await financeDb
           .from("pipeline_finance_reserve_history")
-          .insert(toFinanceHistoryPayload(String(data.id), input.history));
+          .insert(toFinanceHistoryPayload(String((data as Record<string, unknown>).id), input.history));
         if (historyError) {
           throw new Error("Se guardo el bolsillo, pero fallo el historial.");
         }
       }
 
-      return fetchFinanceReserveById(String(data.id));
+      return fetchFinanceReserveById(String((data as Record<string, unknown>).id));
     },
     onSuccess: (created) => {
       queryClient.setQueryData<PipelineFinanceReserve[]>(FINANCE_RESERVES_KEY, (current = []) => [created, ...current]);
@@ -2458,7 +2459,7 @@ export function usePipelineData(
       }
 
       return {
-        exchangeRateUsdToCop: Number(data.exchange_rate_usd_to_cop),
+        exchangeRateUsdToCop: Number((data as Record<string, unknown>).exchange_rate_usd_to_cop),
       };
     },
     onMutate: async (input) => {
