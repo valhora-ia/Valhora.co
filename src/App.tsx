@@ -11,6 +11,9 @@ const BlogPost = lazy(() => import("./pages/BlogPost"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 const PipelineRoutePage = lazy(() => import("./app/pipeline/page"));
 const PipelineLogin = lazy(() => import("./pages/PipelineLogin"));
+const PrivacyPolicy = lazy(() => import("./pages/PrivacyPolicy"));
+const Terms = lazy(() => import("./pages/Terms"));
+const CookiesPolicy = lazy(() => import("./pages/CookiesPolicy"));
 
 const queryClient = new QueryClient();
 
@@ -33,6 +36,9 @@ const App = () => (
             <Route path="/blog" element={<Blog />} />
             <Route path="/blog/:slug" element={<BlogPost />} />
             <Route path="/pipeline" element={<PipelineRoutePage />} />
+            <Route path="/politica-de-privacidad" element={<PrivacyPolicy />} />
+            <Route path="/terminos-y-condiciones" element={<Terms />} />
+            <Route path="/politica-de-cookies" element={<CookiesPolicy />} />
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
             <Route path="*" element={<NotFound />} />
           </Routes>

@@ -12,9 +12,9 @@ const footerLinks = {
     { name: 'Contacto', href: '#contacto' },
   ],
   legal: [
-    { name: 'Términos y Condiciones', href: '#' },
-    { name: 'Política de Privacidad', href: '#' },
-    { name: 'Política de Cookies', href: '#' },
+    { name: 'Términos y Condiciones', href: '/terminos-y-condiciones' },
+    { name: 'Política de Privacidad', href: '/politica-de-privacidad' },
+    { name: 'Política de Cookies', href: '/politica-de-cookies' },
   ],
 };
 
