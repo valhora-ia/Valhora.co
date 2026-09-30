@@ -828,8 +828,8 @@ async function fetchFinanceSettings(): Promise<PipelineFinanceSettings> {
 
   return {
     exchangeRateUsdToCop:
-      data && Number(data.exchange_rate_usd_to_cop) > 0
-        ? Number(data.exchange_rate_usd_to_cop)
+      data && Number((data as Record<string, unknown>).exchange_rate_usd_to_cop) > 0
+        ? Number((data as Record<string, unknown>).exchange_rate_usd_to_cop)
         : FINANCE_DEFAULT_EXCHANGE_RATE,
   };
 }
@@ -925,7 +925,7 @@ async function ensureFinanceBootstrap(userId: string): Promise<boolean> {
     didMutate = true;
   }
 
-  if ((expenseRows ?? []).length === 0) {
+  if (((expenseRows ?? []) as unknown[]).length === 0) {
     const seededExpenses = buildDefaultFinanceExpenses(userId);
 
     if (seededExpenses.length > 0) {
@@ -961,7 +961,7 @@ async function ensureFinanceBootstrap(userId: string): Promise<boolean> {
     }
   }
 
-  if ((reserveRows ?? []).length === 0) {
+  if (((reserveRows ?? []) as unknown[]).length === 0) {
     const seededReserves = buildDefaultFinancePockets(userId);
 
     if (seededReserves.length > 0) {
@@ -1006,7 +1006,7 @@ async function ensureFinanceBootstrap(userId: string): Promise<boolean> {
     }
   }
 
-  if ((hostingRows ?? []).length === 0) {
+  if (((hostingRows ?? []) as unknown[]).length === 0) {
     void hostingRows;
   }
 
@@ -2025,13 +2025,13 @@ export function usePipelineData(
       if (input.history && input.history.length > 0) {
         const { error: historyError } = await financeDb
           .from("pipeline_finance_reserve_history")
-          .insert(toFinanceHistoryPayload(String(data.id), input.history));
+          .insert(toFinanceHistoryPayload(String((data as Record<string, unknown>).id), input.history));
         if (historyError) {
           throw new Error("Se guardo el bolsillo, pero fallo el historial.");
         }
       }
 
-      return fetchFinanceReserveById(String(data.id));
+      return fetchFinanceReserveById(String((data as Record<string, unknown>).id));
     },
     onSuccess: (created) => {
       queryClient.setQueryData<PipelineFinanceReserve[]>(FINANCE_RESERVES_KEY, (current = []) => [created, ...current]);
@@ -2459,7 +2459,7 @@ export function usePipelineData(
       }
 
       return {
-        exchangeRateUsdToCop: Number(data.exchange_rate_usd_to_cop),
+        exchangeRateUsdToCop: Number((data as Record<string, unknown>).exchange_rate_usd_to_cop),
       };
     },
     onMutate: async (input) => {
