@@ -182,7 +182,7 @@ export function FinanceReserveDialog({
     try {
       setSubmitting(true);
       setError("");
-      await onSubmit(parsed.data);
+      await onSubmit(parsed.data as PipelineFinanceReserveInsertInput);
       onOpenChange(false);
     } catch (submitError) {
       setError(submitError instanceof Error ? submitError.message : "No se pudo guardar el bolsillo.");

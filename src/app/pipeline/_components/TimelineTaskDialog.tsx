@@ -123,7 +123,7 @@ export function TimelineTaskDialog({
     try {
       setError("");
       setSubmitting(true);
-      await onSubmit(parsed.data);
+      await onSubmit(parsed.data as PipelineTeamTaskInsertInput);
       onOpenChange(false);
     } catch (submitError) {
       setError(submitError instanceof Error ? submitError.message : "No se pudo guardar la tarea.");

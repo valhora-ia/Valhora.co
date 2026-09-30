@@ -264,7 +264,7 @@ function readStoredJson<T>(storageKey: string, fallback: T): T {
 }
 
 function readStoredFinanceExpenses(): PipelineFinanceExpense[] {
-  const parsed = readStoredJson<unknown[]>(FINANCE_EXPENSES_STORAGE_KEY, []);
+  const parsed = readStoredJson<any[]>(FINANCE_EXPENSES_STORAGE_KEY, []);
   if (!Array.isArray(parsed)) {
     return [];
   }
@@ -293,7 +293,7 @@ function readStoredFinanceExpenses(): PipelineFinanceExpense[] {
 }
 
 function readStoredFinanceReserves(): PipelineFinanceReserve[] {
-  const parsed = readStoredJson<unknown[]>(FINANCE_RESERVES_STORAGE_KEY, []);
+  const parsed = readStoredJson<any[]>(FINANCE_RESERVES_STORAGE_KEY, []);
   if (!Array.isArray(parsed)) {
     return [];
   }
@@ -336,7 +336,7 @@ function readStoredFinanceReserves(): PipelineFinanceReserve[] {
 }
 
 function readStoredFinanceHosting(): PipelineFinanceHosting[] {
-  const parsed = readStoredJson<unknown[]>(FINANCE_HOSTING_STORAGE_KEY, []);
+  const parsed = readStoredJson<any[]>(FINANCE_HOSTING_STORAGE_KEY, []);
   if (!Array.isArray(parsed)) {
     return [];
   }
