@@ -49,15 +49,15 @@ interface FinanceViewProps {
   financeSnapshot?: FinanceSnapshot;
   section: FinanceSection;
   isSubmitting?: boolean;
-  onCreateExpense: (payload: PipelineFinanceExpenseInsertInput) => Promise<void>;
-  onUpdateExpense: (expenseId: string, payload: PipelineFinanceExpenseInsertInput) => Promise<void>;
-  onDeleteExpense: (expenseId: string) => Promise<void>;
-  onRestoreExpense: (expenseId: string) => Promise<void>;
-  onCreateReserve: (payload: PipelineFinanceReserveInsertInput) => Promise<void>;
-  onUpdateReserve: (reserveId: string, payload: PipelineFinanceReserveInsertInput) => Promise<void>;
-  onDeleteReserve: (reserveId: string) => Promise<void>;
-  onRestoreReserve: (reserveId: string) => Promise<void>;
-  onRevertLog: (logId: string) => Promise<void>;
+  onCreateExpense: (payload: PipelineFinanceExpenseInsertInput) => Promise<unknown>;
+  onUpdateExpense: (expenseId: string, payload: PipelineFinanceExpenseInsertInput) => Promise<unknown>;
+  onDeleteExpense: (expenseId: string) => Promise<unknown>;
+  onRestoreExpense: (expenseId: string) => Promise<unknown>;
+  onCreateReserve: (payload: PipelineFinanceReserveInsertInput) => Promise<unknown>;
+  onUpdateReserve: (reserveId: string, payload: PipelineFinanceReserveInsertInput) => Promise<unknown>;
+  onDeleteReserve: (reserveId: string) => Promise<unknown>;
+  onRestoreReserve: (reserveId: string) => Promise<unknown>;
+  onRevertLog: (logId: string) => Promise<unknown>;
 }
 
 interface CollectionItem {

@@ -39,9 +39,9 @@ interface FinanceHostingDialogProps {
   projects: PipelineProject[];
   hostingToEdit?: PipelineFinanceHosting | null;
   isSubmitting?: boolean;
-  onDelete?: (() => Promise<void>) | undefined;
+  onDelete?: (() => Promise<unknown>) | undefined;
   onOpenChange: (open: boolean) => void;
-  onSubmit: (payload: PipelineFinanceHostingInsertInput) => Promise<void>;
+  onSubmit: (payload: PipelineFinanceHostingInsertInput) => Promise<unknown>;
 }
 
 interface DraftState {

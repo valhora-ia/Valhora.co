@@ -35,9 +35,9 @@ interface TimelineTaskDialogProps {
   projects: PipelineProject[];
   taskToEdit?: PipelineTeamTask | null;
   isSubmitting?: boolean;
-  onDelete?: (() => Promise<void>) | undefined;
+  onDelete?: (() => Promise<unknown>) | undefined;
   onOpenChange: (open: boolean) => void;
-  onSubmit: (payload: PipelineTeamTaskInsertInput) => Promise<void>;
+  onSubmit: (payload: PipelineTeamTaskInsertInput) => Promise<unknown>;
 }
 
 interface TaskDraft {

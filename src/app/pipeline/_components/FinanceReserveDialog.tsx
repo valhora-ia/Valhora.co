@@ -38,9 +38,9 @@ interface FinanceReserveDialogProps {
   projects: PipelineProject[];
   reserveToEdit?: PipelineFinanceReserve | null;
   isSubmitting?: boolean;
-  onDelete?: (() => Promise<void>) | undefined;
+  onDelete?: (() => Promise<unknown>) | undefined;
   onOpenChange: (open: boolean) => void;
-  onSubmit: (payload: PipelineFinanceReserveInsertInput) => Promise<void>;
+  onSubmit: (payload: PipelineFinanceReserveInsertInput) => Promise<unknown>;
 }
 
 interface DraftState {

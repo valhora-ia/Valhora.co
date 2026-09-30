@@ -39,10 +39,10 @@ interface TimelineViewProps {
   onUpdateProjectDates: (
     projectId: string,
     payload: { fechaInicio: string; fechaEntregaEstimada: string },
-  ) => Promise<void>;
-  onCreateTask: (payload: PipelineTeamTaskInsertInput) => Promise<void>;
-  onUpdateTask: (taskId: string, payload: PipelineTeamTaskUpdateInput) => Promise<void>;
-  onDeleteTask: (taskId: string) => Promise<void>;
+  ) => Promise<unknown>;
+  onCreateTask: (payload: PipelineTeamTaskInsertInput) => Promise<unknown>;
+  onUpdateTask: (taskId: string, payload: PipelineTeamTaskUpdateInput) => Promise<unknown>;
+  onDeleteTask: (taskId: string) => Promise<unknown>;
 }
 
 interface ProjectRangeItem {

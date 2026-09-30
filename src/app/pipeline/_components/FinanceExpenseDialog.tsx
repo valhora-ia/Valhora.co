@@ -36,9 +36,9 @@ interface FinanceExpenseDialogProps {
   projects: PipelineProject[];
   expenseToEdit?: PipelineFinanceExpense | null;
   isSubmitting?: boolean;
-  onDelete?: (() => Promise<void>) | undefined;
+  onDelete?: (() => Promise<unknown>) | undefined;
   onOpenChange: (open: boolean) => void;
-  onSubmit: (payload: PipelineFinanceExpenseInsertInput) => Promise<void>;
+  onSubmit: (payload: PipelineFinanceExpenseInsertInput) => Promise<unknown>;
 }
 
 interface DraftState {
