@@ -22,7 +22,7 @@ type LegalPageProps = {
 const UPDATED_AT = '30 de septiembre de 2026';
 
 const LegalPage = ({ title, description, path, updatedAt = UPDATED_AT, intro, sections }: LegalPageProps) => {
-  useSEO({ title, description, path });
+  useSEO({ title: `${title} | VALHORA`, description, path });
 
   return (
     <div className="min-h-screen bg-background overflow-x-hidden">
