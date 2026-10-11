@@ -15,8 +15,8 @@ import { useSEO } from '@/lib/seo';
 
 const Index = () => {
   useSEO({
-    title: 'VALHORA | Diseño Web con IA en Bogotá',
-    description: 'Creamos páginas web inteligentes con IA en Bogotá, Colombia. Diseño web optimizado para convertir visitantes en clientes. Consultoría gratuita.',
+    title: 'Diseño de Páginas Web en Bogotá con IA | VALHORA',
+    description: 'Agencia de diseño de páginas web en Bogotá. Creamos sitios web con inteligencia artificial, rápidos y optimizados para Google que convierten visitas en clientes.',
     path: '/',
     ogType: 'website',
   });
