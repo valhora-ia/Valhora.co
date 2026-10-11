@@ -1,9 +1,20 @@
-import { Suspense, lazy } from "react";
+import { Suspense } from "react";
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { lazyWithRetry as lazy } from "@/lib/lazyWithRetry";
+
+if (typeof window !== "undefined") {
+  window.addEventListener("vite:preloadError", (event) => {
+    if (!sessionStorage.getItem("chunk-reload-attempted")) {
+      event.preventDefault();
+      sessionStorage.setItem("chunk-reload-attempted", "1");
+      window.location.reload();
+    }
+  });
+}
 
 const Index = lazy(() => import("./pages/Index"));
 const Blog = lazy(() => import("./pages/Blog"));
