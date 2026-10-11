@@ -53,8 +53,8 @@ import { useSEO } from '@/lib/seo';
 
 const Blog = () => {
   useSEO({
-    title: 'Blog | VALHORA - Diseño Web con IA en Bogotá',
-    description: 'Artículos sobre diseño web con inteligencia artificial, marketing digital y estrategias de conversión para negocios en Colombia.',
+    title: 'Blog de Diseño Web y Marketing Digital en Bogotá | VALHORA',
+    description: 'Guías y consejos sobre diseño de páginas web, SEO e inteligencia artificial para negocios en Bogotá y Colombia. Aprende a atraer más clientes online.',
     path: '/blog',
     ogType: 'website',
   });

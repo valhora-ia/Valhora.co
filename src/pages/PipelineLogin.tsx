@@ -69,6 +69,7 @@ const PipelineLogin = () => {
     description: "Acceso restringido al panel interno de gestión de pipeline de VALHORA. Solo usuarios autorizados.",
     path: "/login",
     ogType: "website",
+    noindex: true,
   });
   const navigate = useNavigate();
   const [username, setUsername] = useState("");
