@@ -1,6 +1,6 @@
 import { motion } from 'framer-motion';
 import GradientText from '@/components/GradientText';
-import { ChevronDown, Sparkles, ArrowRight } from 'lucide-react';
+import { ChevronDown, ArrowRight } from 'lucide-react';
 import valhoraIcon from '@/assets/valhora-icon.png';
 import MagicRings from '@/components/MagicRings';
 
@@ -50,19 +50,6 @@ const HeroSection = () => {
 
       <div className="section-container relative z-10">
         <div className="flex flex-col items-center text-center gap-6 sm:gap-8 lg:gap-10">
-          {/* Badge */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6 }}
-            className="inline-flex items-center gap-2 glass-light px-3 py-1.5 sm:px-4 sm:py-2 rounded-full"
-          >
-            <Sparkles className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-valhora-purple" />
-            <span className="text-xs sm:text-sm font-medium text-valhora-light-purple">
-              Diseño web inteligente con IA
-            </span>
-          </motion.div>
-
           {/* Centered logo with subtle fade + slide entrance and gentle breathing */}
           <motion.div
             initial={{ opacity: 0, y: 24, scale: 0.96 }}
