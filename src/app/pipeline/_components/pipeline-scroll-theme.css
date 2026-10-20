@@ -1,0 +1,47 @@
+.pipeline-shell--pipeline,
+.pipeline-shell--pipeline .pipeline-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: #766bc4 #050a2e;
+}
+
+.pipeline-shell--pipeline::-webkit-scrollbar,
+.pipeline-shell--pipeline .pipeline-scrollbar::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+.pipeline-shell--pipeline::-webkit-scrollbar-track,
+.pipeline-shell--pipeline .pipeline-scrollbar::-webkit-scrollbar-track {
+  border-radius: 9999px;
+  background: #050a2e;
+}
+
+.pipeline-shell--pipeline::-webkit-scrollbar-thumb,
+.pipeline-shell--pipeline .pipeline-scrollbar::-webkit-scrollbar-thumb {
+  border-radius: 9999px;
+  background: linear-gradient(90deg, rgba(140, 116, 205, 0.8), rgba(96, 119, 196, 0.78));
+}
+
+.pipeline-shell--finance,
+.pipeline-shell--finance .pipeline-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: #1ed760 #0b0e0d;
+}
+
+.pipeline-shell--finance::-webkit-scrollbar,
+.pipeline-shell--finance .pipeline-scrollbar::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+.pipeline-shell--finance::-webkit-scrollbar-track,
+.pipeline-shell--finance .pipeline-scrollbar::-webkit-scrollbar-track {
+  border-radius: 9999px;
+  background: #0b0e0d;
+}
+
+.pipeline-shell--finance::-webkit-scrollbar-thumb,
+.pipeline-shell--finance .pipeline-scrollbar::-webkit-scrollbar-thumb {
+  border-radius: 9999px;
+  background: linear-gradient(90deg, rgba(30, 215, 96, 0.9), rgba(11, 102, 83, 0.92));
+}

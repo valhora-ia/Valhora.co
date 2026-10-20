@@ -179,7 +179,7 @@ function buildDevTimelineTasks(ownerUserId: string, projects: PipelineProject[])
       updatedAt: now,
       ownerUserId,
       title: "Microajustes home",
-      responsible: "Juan León",
+      responsible: "Juan LeÃƒÆ’Ã‚Â³n",
       startDate: toIsoDateWithOffset(-1),
       endDate: toIsoDateWithOffset(2),
       projectId: jotamfitId,
@@ -190,7 +190,7 @@ function buildDevTimelineTasks(ownerUserId: string, projects: PipelineProject[])
       updatedAt: now,
       ownerUserId,
       title: "QA futura",
-      responsible: "Juan León",
+      responsible: "Juan LeÃƒÆ’Ã‚Â³n",
       startDate: toIsoDateWithOffset(5),
       endDate: toIsoDateWithOffset(7),
       projectId: null,
@@ -1502,12 +1502,12 @@ export function usePipelineData(
     mutationFn: createLead,
     onSuccess: (created) => {
       queryClient.setQueryData<PipelineLead[]>(LEADS_KEY, (current = []) => [created, ...current]);
-      toast({ title: "Lead creado", description: "El registro se guardó correctamente." });
+      toast({ title: "Lead creado", description: "El registro se guardÃƒÆ’Ã‚Â³ correctamente." });
     },
     onError: (error) => {
       toast({
         title: "Error al crear lead",
-        description: getErrorMessage(error, "Revisa la sesión y los datos ingresados."),
+        description: getErrorMessage(error, "Revisa la sesiÃƒÆ’Ã‚Â³n y los datos ingresados."),
         variant: "destructive",
       });
     },
@@ -1610,13 +1610,13 @@ export function usePipelineData(
       }
 
       toast({
-        title: "Actualización masiva falló",
+        title: "ActualizaciÃƒÆ’Ã‚Â³n masiva fallÃƒÆ’Ã‚Â³",
         description: getErrorMessage(error, "Se revirtieron los cambios."),
         variant: "destructive",
       });
     },
     onSuccess: (count) => {
-      toast({ title: "Actualización masiva completada", description: `${count} leads actualizados.` });
+      toast({ title: "ActualizaciÃƒÆ’Ã‚Â³n masiva completada", description: `${count} leads actualizados.` });
       queryClient.invalidateQueries({ queryKey: LEADS_KEY });
       queryClient.invalidateQueries({ queryKey: PROJECTS_KEY });
     },
@@ -1777,7 +1777,7 @@ export function usePipelineData(
   const createFinanceExpenseMutation = useMutation({
     mutationFn: async (input: PipelineFinanceMovementInsertInput) => {
       if (!userId) {
-        throw new Error("No hay sesiÃ³n activa para registrar el movimiento.");
+        throw new Error("No hay sesiÃƒÂ³n activa para registrar el movimiento.");
       }
 
       const { data, error } = await financeDb
@@ -1803,7 +1803,7 @@ export function usePipelineData(
           entityId: created.id,
           action: "create",
           title: `Gasto creado: ${created.name}`,
-          description: `Se registró ${created.name} en ${created.category}.`,
+          description: `Se registrÃƒÂ³ ${created.name} en ${created.category}.`,
           amount: created.amount,
           currency: created.currency,
           beforeData: null,
@@ -1812,7 +1812,12 @@ export function usePipelineData(
           queryClient.invalidateQueries({ queryKey: FINANCE_LOGS_KEY });
         });
       }
-      toast({ title: "Movimiento registrado", description: "Valhora Finance actualizÃ³ la caja y el radar de pagos." });
+      toast({
+        title: "Movimiento registrado",
+        description: "Valhora Finance actualizÃƒÂ³ la caja y el radar de pagos.",
+        className:
+          "finance-toast border-[#1ed760]/30 bg-[linear-gradient(135deg,#0d1911_0%,#12311c_55%,#0c1510_100%)] text-[#ecfff1] shadow-[0_18px_44px_rgba(6,18,10,0.42)]",
+      });
     },
     onError: (error) => {
       toast({
@@ -1826,7 +1831,7 @@ export function usePipelineData(
   const updateFinanceMovementMutation = useMutation({
     mutationFn: async ({ movementId, input }: { movementId: string; input: PipelineFinanceMovementUpdateInput }) => {
       if (!userId) {
-        throw new Error("No hay sesion activa para editar el movimiento.");
+        throw new Error("No hay sesiÃƒÂ³n activa para editar el movimiento.");
       }
 
       const previousExpense = getExpenseFromCache(movementId);
@@ -1840,7 +1845,7 @@ export function usePipelineData(
         .single();
 
       if (error || !data) {
-        throw new Error("No se encontrÃ³ el movimiento financiero.");
+        throw new Error("No se encontrÃƒÂ³ el movimiento financiero.");
       }
 
       return {
@@ -1876,7 +1881,12 @@ export function usePipelineData(
           queryClient.invalidateQueries({ queryKey: FINANCE_LOGS_KEY });
         });
       }
-      toast({ title: "Movimiento actualizado", description: "La proyecciÃ³n financiera ya refleja el cambio." });
+      toast({
+        title: "Movimiento actualizado",
+        description: "La proyecciÃƒÂ³n financiera ya refleja el cambio.",
+        className:
+          "finance-toast border-[#1ed760]/30 bg-[linear-gradient(135deg,#0d1911_0%,#12311c_55%,#0c1510_100%)] text-[#ecfff1] shadow-[0_18px_44px_rgba(6,18,10,0.42)]",
+      });
     },
   });
 
@@ -1927,7 +1937,7 @@ export function usePipelineData(
           entityId: movementId,
           action: "archive",
           title: `Gasto archivado: ${previousExpense.name}`,
-          description: `Se archivó ${previousExpense.name} para sacarlo de la operación activa.`,
+          description: `Se archivÃƒÂ³ ${previousExpense.name} para sacarlo de la operaciÃƒÂ³n activa.`,
           amount: previousExpense.amount,
           currency: previousExpense.currency,
           beforeData: toFinanceExpenseSnapshot(previousExpense, previousLinkedReserve),
@@ -1936,7 +1946,12 @@ export function usePipelineData(
           queryClient.invalidateQueries({ queryKey: FINANCE_LOGS_KEY });
         });
       }
-      toast({ title: "Movimiento archivado", description: "Podras restaurarlo despues desde Finance." });
+      toast({
+        title: "Movimiento archivado",
+        description: "PodrÃƒÂ¡s restaurarlo despuÃƒÂ©s desde Finance.",
+        className:
+          "finance-toast border-[#1ed760]/30 bg-[linear-gradient(135deg,#0d1911_0%,#12311c_55%,#0c1510_100%)] text-[#ecfff1] shadow-[0_18px_44px_rgba(6,18,10,0.42)]",
+      });
     },
   });
 
@@ -1988,7 +2003,7 @@ export function usePipelineData(
           entityId: restoredExpense.id,
           action: "restore",
           title: `Gasto restaurado: ${restoredExpense.name}`,
-          description: `Se devolvió ${restoredExpense.name} a la operación activa.`,
+          description: `Se devolviÃƒÆ’Ã‚Â³ ${restoredExpense.name} a la operaciÃƒÆ’Ã‚Â³n activa.`,
           amount: restoredExpense.amount,
           currency: restoredExpense.currency,
           beforeData: previousExpense ? toFinanceExpenseSnapshot(previousExpense, previousLinkedReserve) : null,
@@ -1997,7 +2012,12 @@ export function usePipelineData(
           queryClient.invalidateQueries({ queryKey: FINANCE_LOGS_KEY });
         });
       }
-      toast({ title: "Movimiento restaurado", description: "Volvio a entrar en el control financiero." });
+      toast({
+        title: "Movimiento restaurado",
+        description: "VolviÃƒÂ³ a entrar en el control financiero.",
+        className:
+          "finance-toast border-[#1ed760]/30 bg-[linear-gradient(135deg,#0d1911_0%,#12311c_55%,#0c1510_100%)] text-[#ecfff1] shadow-[0_18px_44px_rgba(6,18,10,0.42)]",
+      });
     },
   });
 
@@ -2008,7 +2028,7 @@ export function usePipelineData(
   const createFinanceReserveMutation = useMutation({
     mutationFn: async (input: PipelineFinanceReserveInsertInput) => {
       if (!userId) {
-        throw new Error("No hay sesion activa para registrar la reserva.");
+        throw new Error("No hay sesiÃƒÂ³n activa para registrar el bolsillo.");
       }
 
       const { data, error } = await financeDb
@@ -2040,7 +2060,7 @@ export function usePipelineData(
           entityId: created.id,
           action: "create",
           title: `Bolsillo creado: ${created.clientName}`,
-          description: `Se registró un bolsillo para ${created.clientName}.`,
+          description: `Se registrÃƒÂ³ un bolsillo para ${created.clientName}.`,
           amount: created.amount,
           currency: created.currency,
           beforeData: null,
@@ -2049,7 +2069,12 @@ export function usePipelineData(
           queryClient.invalidateQueries({ queryKey: FINANCE_LOGS_KEY });
         });
       }
-      toast({ title: "Bolsillo creado", description: "El dinero restringido ya quedo separado en el panel." });
+      toast({
+        title: "Bolsillo creado",
+        description: "El dinero restringido ya quedÃƒÂ³ separado en el panel.",
+        className:
+          "finance-toast border-[#1ed760]/30 bg-[linear-gradient(135deg,#0d1911_0%,#12311c_55%,#0c1510_100%)] text-[#ecfff1] shadow-[0_18px_44px_rgba(6,18,10,0.42)]",
+      });
     },
     onError: (error) => {
       toast({
@@ -2063,7 +2088,7 @@ export function usePipelineData(
   const updateFinanceReserveMutation = useMutation({
     mutationFn: async ({ reserveId, input }: { reserveId: string; input: PipelineFinanceReserveUpdateInput }) => {
       if (!userId) {
-        throw new Error("No hay sesion activa para editar el bolsillo.");
+        throw new Error("No hay sesiÃƒÂ³n activa para editar el bolsillo.");
       }
 
       const previousReserve = getReserveFromCache(reserveId);
@@ -2127,7 +2152,12 @@ export function usePipelineData(
           queryClient.invalidateQueries({ queryKey: FINANCE_LOGS_KEY });
         });
       }
-      toast({ title: "Bolsillo actualizado", description: "La separacion de dinero ya quedo al dia." });
+      toast({
+        title: "Bolsillo actualizado",
+        description: "La separaciÃƒÂ³n de dinero ya quedÃƒÂ³ al dÃƒÂ­a.",
+        className:
+          "finance-toast border-[#1ed760]/30 bg-[linear-gradient(135deg,#0d1911_0%,#12311c_55%,#0c1510_100%)] text-[#ecfff1] shadow-[0_18px_44px_rgba(6,18,10,0.42)]",
+      });
     },
   });
 
@@ -2160,7 +2190,7 @@ export function usePipelineData(
           entityId: reserveId,
           action: "archive",
           title: `Bolsillo archivado: ${previousReserve.clientName}`,
-          description: `Se archivó el bolsillo ${previousReserve.clientName}.`,
+          description: `Se archivÃƒÂ³ el bolsillo ${previousReserve.clientName}.`,
           amount: previousReserve.amount,
           currency: previousReserve.currency,
           beforeData: toFinanceReserveSnapshot(previousReserve),
@@ -2169,7 +2199,12 @@ export function usePipelineData(
           queryClient.invalidateQueries({ queryKey: FINANCE_LOGS_KEY });
         });
       }
-      toast({ title: "Bolsillo archivado", description: "Podras restaurarlo despues cuando lo necesites." });
+      toast({
+        title: "Bolsillo archivado",
+        description: "PodrÃƒÂ¡s restaurarlo despuÃƒÂ©s cuando lo necesites.",
+        className:
+          "finance-toast border-[#1ed760]/30 bg-[linear-gradient(135deg,#0d1911_0%,#12311c_55%,#0c1510_100%)] text-[#ecfff1] shadow-[0_18px_44px_rgba(6,18,10,0.42)]",
+      });
     },
   });
 
@@ -2222,7 +2257,7 @@ export function usePipelineData(
             entityId: reserveId,
             action: "restore",
             title: `Bolsillo restaurado: ${restoredReserve.clientName}`,
-            description: `Se devolvió el bolsillo ${restoredReserve.clientName} a la operación activa.`,
+            description: `Se devolviÃƒÆ’Ã‚Â³ el bolsillo ${restoredReserve.clientName} a la operaciÃƒÆ’Ã‚Â³n activa.`,
             amount: restoredReserve.amount,
             currency: restoredReserve.currency,
             beforeData: previousReserve ? toFinanceReserveSnapshot(previousReserve) : null,
@@ -2232,14 +2267,19 @@ export function usePipelineData(
           });
         }
       }
-      toast({ title: "Bolsillo restaurado", description: "La cobertura ya volvio al tablero operativo." });
+      toast({
+        title: "Bolsillo restaurado",
+        description: "La cobertura ya volviÃƒÂ³ al tablero operativo.",
+        className:
+          "finance-toast border-[#1ed760]/30 bg-[linear-gradient(135deg,#0d1911_0%,#12311c_55%,#0c1510_100%)] text-[#ecfff1] shadow-[0_18px_44px_rgba(6,18,10,0.42)]",
+      });
     },
   });
 
   const revertFinanceLogMutation = useMutation({
     mutationFn: async (logId: string) => {
       if (!userId) {
-        throw new Error("No hay sesion activa para revertir el cambio.");
+        throw new Error("No hay sesiÃƒÂ³n activa para revertir el cambio.");
       }
 
       const log = (queryClient.getQueryData<PipelineFinanceLog[]>(FINANCE_LOGS_KEY) ?? []).find((item) => item.id === logId) ?? null;
@@ -2344,7 +2384,7 @@ export function usePipelineData(
   const createFinanceHostingMutation = useMutation({
     mutationFn: async (input: PipelineFinanceHostingInsertInput) => {
       if (!userId) {
-        throw new Error("No hay sesion activa para registrar el hosting.");
+        throw new Error("No hay sesiÃƒÂ³n activa para registrar el hosting.");
       }
 
       const { data, error } = await financeDb
@@ -2375,7 +2415,7 @@ export function usePipelineData(
   const updateFinanceHostingMutation = useMutation({
     mutationFn: async ({ hostingId, input }: { hostingId: string; input: PipelineFinanceHostingUpdateInput }) => {
       if (!userId) {
-        throw new Error("No hay sesion activa para editar el hosting.");
+        throw new Error("No hay sesiÃƒÂ³n activa para editar el hosting.");
       }
 
       const { data, error } = await financeDb
@@ -2403,7 +2443,12 @@ export function usePipelineData(
         FINANCE_HOSTING_KEY,
         (current = []) => current.map((item) => (item.id === updated.id ? updated : item)),
       );
-      toast({ title: "Hosting actualizado", description: "La cobertura recurrente ya refleja el cambio." });
+      toast({
+        title: "Hosting actualizado",
+        description: "La cobertura recurrente ya refleja el cambio.",
+        className:
+          "finance-toast border-[#1ed760]/30 bg-[linear-gradient(135deg,#0d1911_0%,#12311c_55%,#0c1510_100%)] text-[#ecfff1] shadow-[0_18px_44px_rgba(6,18,10,0.42)]",
+      });
     },
   });
 
@@ -2438,7 +2483,7 @@ export function usePipelineData(
   const updateFinanceSettingsMutation = useMutation({
     mutationFn: async (input: PipelineFinanceSettingsUpdateInput) => {
       if (!userId) {
-        throw new Error("No hay sesion activa para actualizar la tasa.");
+        throw new Error("No hay sesiÃƒÂ³n activa para actualizar la tasa.");
       }
 
       const { data, error } = await financeDb
@@ -2483,7 +2528,12 @@ export function usePipelineData(
     },
     onSuccess: (nextSettings) => {
       queryClient.setQueryData(FINANCE_SETTINGS_KEY, nextSettings);
-      toast({ title: "Tasa actualizada", description: "Los montos en COP ya usan la nueva referencia." });
+      toast({
+        title: "Tasa actualizada",
+        description: "Los montos en COP ya usan la nueva referencia.",
+        className:
+          "finance-toast border-[#1ed760]/30 bg-[linear-gradient(135deg,#0d1911_0%,#12311c_55%,#0c1510_100%)] text-[#ecfff1] shadow-[0_18px_44px_rgba(6,18,10,0.42)]",
+      });
     },
   });
 

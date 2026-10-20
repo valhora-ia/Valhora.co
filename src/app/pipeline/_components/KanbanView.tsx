@@ -29,7 +29,7 @@ interface PendingMove {
 }
 
 const KANBAN_SCROLLBAR =
-  "overflow-x-auto pb-1 [scrollbar-width:thin] [scrollbar-color:#766bc4_#050A2E] [&::-webkit-scrollbar]:h-2 [&::-webkit-scrollbar-track]:rounded-full [&::-webkit-scrollbar-track]:bg-[#050A2E] [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-[linear-gradient(90deg,rgba(140,116,205,0.8),rgba(96,119,196,0.78))]";
+  "pipeline-scrollbar overflow-x-auto pb-1";
 const POPUP_SURFACE_CLASS =
   "border-valhora-light-purple/24 bg-[linear-gradient(150deg,rgba(10,16,50,0.97)_0%,rgba(8,13,39,0.98)_100%)] text-foreground shadow-[0_24px_56px_rgba(4,7,28,0.62),inset_0_1px_0_rgba(255,255,255,0.05)]";
 

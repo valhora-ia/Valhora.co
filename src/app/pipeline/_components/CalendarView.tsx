@@ -40,7 +40,7 @@ interface CalendarEvent {
 }
 
 const CALENDAR_SCROLLBAR =
-  "overflow-x-auto pb-1 [scrollbar-width:thin] [scrollbar-color:hsl(var(--valhora-purple))_#04072A] [&::-webkit-scrollbar]:h-2 [&::-webkit-scrollbar-track]:rounded-full [&::-webkit-scrollbar-track]:bg-[#04072A] [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-[linear-gradient(90deg,hsl(var(--valhora-purple)),hsl(var(--valhora-blue)))]";
+  "pipeline-scrollbar overflow-x-auto pb-1";
 
 function buildEvents(
   tab: PipelineTab,

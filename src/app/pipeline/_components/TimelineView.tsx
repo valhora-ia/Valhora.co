@@ -118,7 +118,7 @@ interface TimelineDragState {
 
 const GRID_LAYOUT = "grid-cols-[540px_minmax(900px,1fr)]";
 const TIMELINE_SCROLLBAR =
-  "[scrollbar-width:thin] [scrollbar-color:hsl(var(--valhora-purple))_#04072A] [&::-webkit-scrollbar]:h-2 [&::-webkit-scrollbar]:w-2 [&::-webkit-scrollbar-track]:rounded-full [&::-webkit-scrollbar-track]:bg-[#04072A] [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-[linear-gradient(90deg,hsl(var(--valhora-purple)),hsl(var(--valhora-blue)))]";
+  "pipeline-scrollbar";
 const GROUP_MIN_HEIGHT = 116;
 const STACK_LANE_HEIGHT = 42;
 const STACK_TOP_PADDING = 14;

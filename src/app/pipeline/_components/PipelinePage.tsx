@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
+import { cn } from "@/lib/utils";
 import { PipelineHeader } from "./PipelineHeader";
 import { PipelineSidebar } from "./PipelineSidebar";
 import { FiltersBar } from "./FiltersBar";
@@ -19,6 +20,7 @@ import { CreateLeadDialog } from "./CreateLeadDialog";
 import { DetailsDrawer, DrawerEntity } from "./DetailsDrawer";
 import { PipelineDebugBoundary } from "./PipelineDebugBoundary";
 import "./pipeline-date-input.css";
+import "./pipeline-scroll-theme.css";
 import { usePipelineData } from "../_hooks/usePipelineData";
 import { usePipelineFilters } from "../_hooks/usePipelineFilters";
 import { useViewPreference } from "../_hooks/useViewPreference";
@@ -403,7 +405,13 @@ export function PipelinePage() {
       : "min-h-screen bg-[radial-gradient(circle_at_20%_-8%,rgba(108,86,184,0.1)_0%,transparent_34%),radial-gradient(circle_at_84%_0%,rgba(66,102,182,0.08)_0%,transparent_30%),linear-gradient(180deg,#03051f_0%,#040726_42%,#03041b_100%)]";
 
   return (
-    <div className={pageBackgroundClass}>
+    <div
+      className={cn(
+        pageBackgroundClass,
+        "pipeline-shell",
+        tab === "finance" ? "pipeline-shell--finance" : "pipeline-shell--pipeline",
+      )}
+    >
       <div className="flex min-h-screen">
         <PipelineSidebar
           tab={tab}
@@ -570,7 +578,7 @@ export function PipelinePage() {
               Limpiar
             </Button>
           </div>
-          <div className="max-h-40 space-y-1 overflow-auto text-muted-foreground">
+          <div className="pipeline-scrollbar max-h-40 space-y-1 overflow-auto text-muted-foreground">
             {debugEvents.length === 0 ? <p>Sin eventos.</p> : null}
             {debugEvents.map((entry, index) => (
               <p key={`${entry}-${index}`}>{entry}</p>

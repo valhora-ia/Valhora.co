@@ -82,6 +82,32 @@ const INNER_CARD_CLASS =
 const PILL_BUTTON_CLASS =
   "border-[#223128] bg-[#121517] text-white hover:border-[#1ed760]/30 hover:bg-[#171b1d]";
 
+const MOJIBAKE_REPLACEMENTS: Array<[string, string]> = [
+  ["ÃƒÆ’Ã‚Â¡", "á"],
+  ["ÃƒÆ’Ã‚Â©", "é"],
+  ["ÃƒÆ’Ã‚Â­", "í"],
+  ["ÃƒÆ’Ã‚Â³", "ó"],
+  ["ÃƒÆ’Ã‚Âº", "ú"],
+  ["ÃƒÆ’Ã‚Â±", "ñ"],
+  ["ÃƒÆ’Ã¢â‚¬Å“", "Ó"],
+  ["ÃƒÂ¡", "á"],
+  ["ÃƒÂ©", "é"],
+  ["ÃƒÂ­", "í"],
+  ["ÃƒÂ³", "ó"],
+  ["ÃƒÂº", "ú"],
+  ["ÃƒÂ±", "ñ"],
+  ["Ãƒâ€œ", "Ó"],
+  ["Ã¡", "á"],
+  ["Ã©", "é"],
+  ["Ã­", "í"],
+  ["Ã³", "ó"],
+  ["Ãº", "ú"],
+  ["Ã±", "ñ"],
+  ["Ã“", "Ó"],
+  ["Â¿", "¿"],
+  ["Â¡", "¡"],
+];
+
 const EMPTY_FINANCE_SNAPSHOT: FinanceSnapshot = {
   freeCash: 0,
   totalCollected: 0,
@@ -254,6 +280,20 @@ function EmptyBlock({ title, description }: { title: string; description: string
       <p className="mt-1">{description}</p>
     </div>
   );
+}
+
+function normalizeVisibleText(value: string): string {
+  let normalized = value;
+  let previous = "";
+
+  while (normalized !== previous) {
+    previous = normalized;
+    for (const [from, to] of MOJIBAKE_REPLACEMENTS) {
+      normalized = normalized.split(from).join(to);
+    }
+  }
+
+  return normalized;
 }
 
 function getFinanceLogActionLabel(action: PipelineFinanceLog["action"]): string {
@@ -1400,7 +1440,7 @@ export function FinanceView({
                     <div className="rounded-full border border-[#223128] bg-[#121517] p-2 text-[#8fd4a6]">
                       <ClipboardList className="h-4 w-4" />
                     </div>
-                    <p className="font-medium text-white">{log.title}</p>
+                    <p className="font-medium text-white">{normalizeVisibleText(log.title)}</p>
                     <StatusPill label={getFinanceLogEntityLabel(log.entityType)} tone="neutral" />
                     <StatusPill label={getFinanceLogActionLabel(log.action)} tone={log.action === "archive" ? "warning" : log.action === "restore" || log.action === "revert" ? "positive" : "neutral"} />
                     {log.revertedAt ? <StatusPill label="Ya revertido" tone="positive" /> : null}
@@ -1413,7 +1453,7 @@ export function FinanceView({
                     ) : null}
                   </div>
 
-                  <p className="mt-3 text-sm leading-6 text-white/62">{log.description}</p>
+                  <p className="mt-3 text-sm leading-6 text-white/62">{normalizeVisibleText(log.description)}</p>
                 </div>
 
                 {canRevertFinanceLog(log) ? (

@@ -56,7 +56,7 @@ const leadColumnWidths: Record<LeadColumnKey, string> = {
 const tableFrame =
   "rounded-xl border border-valhora-light-purple/18 bg-[linear-gradient(145deg,rgba(11,16,48,0.84)_0%,rgba(8,12,38,0.92)_100%)] shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]";
 const themedScrollbar =
-  "overflow-x-auto pb-1 [scrollbar-width:thin] [scrollbar-color:#766bc4_#050A2E] [&::-webkit-scrollbar]:h-2 [&::-webkit-scrollbar-track]:rounded-full [&::-webkit-scrollbar-track]:bg-[#050A2E] [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-[linear-gradient(90deg,rgba(140,116,205,0.8),rgba(96,119,196,0.78))]";
+  "pipeline-scrollbar overflow-x-auto pb-1";
 
 function rowStatusBadge(status: string) {
   if (status in STATE_STYLES) {
