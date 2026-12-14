@@ -1,23 +1,42 @@
 import { useEffect, useRef, useState } from "react";
-import { ArrowLeft, ArrowUpRight, Check, MessageCircle } from "lucide-react";
+import {
+  ArrowLeft,
+  ArrowUpRight,
+  Check,
+  Copy,
+  Mail,
+  MessageCircle,
+  X,
+} from "lucide-react";
 import { contact, services } from "./site-content";
+import {
+  buildProjectMessage,
+  whatsappDraftUrl,
+  type ProjectPlan,
+} from "./project-plan";
 
 export default function ProjectContact({
   selectedService,
   onSelectService,
+  plan,
+  onClearPlan,
 }: {
   selectedService: string;
   onSelectService: (service: string) => void;
+  plan: ProjectPlan | null;
+  onClearPlan: () => void;
 }) {
   const [draft, setDraft] = useState<{ text: string; url: string } | null>(
     null,
   );
   const [error, setError] = useState("");
+  const [copyStatus, setCopyStatus] = useState("");
   const nameInput = useRef<HTMLInputElement>(null);
   const summaryTitle = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
     setDraft(null);
-  }, [selectedService]);
+    setCopyStatus("");
+  }, [selectedService, plan]);
   useEffect(() => {
     if (draft) summaryTitle.current?.focus();
   }, [draft]);
@@ -33,25 +52,41 @@ export default function ProjectContact({
       );
       return;
     }
-    const service =
-      services.find((item) => item.id === selectedService)?.name ||
-      "Quiero orientación";
-    const text = [
-      `Hola, Valhora. Soy ${name}${company ? `, de ${company}` : ""}.`,
-      "",
-      `Me interesa: ${service}.`,
-      "",
+    const text = buildProjectMessage({
+      name,
+      company,
       message,
-    ].join("\n");
+      service: selectedService,
+      plan,
+    });
     setError("");
     setDraft({
       text,
-      url: `https://wa.me/${contact.whatsapp}?text=${encodeURIComponent(text)}`,
+      url: whatsappDraftUrl(text),
     });
   }
   return (
-    <div className="vh-contact-card">
+    <div className="vh-contact-card" id="tu-proyecto" tabIndex={-1}>
       <form onSubmit={prepare} hidden={Boolean(draft)}>
+        {plan && plan.service === selectedService && (
+          <div className="vh-contact-plan">
+            <div>
+              <span>LA IDEA QUE ARMASTE</span>
+              <strong>{plan.goal}</strong>
+              <p>{plan.sections.join(" · ")}</p>
+              {plan.features.length > 0 && (
+                <p>Por evaluar: {plan.features.join(", ")}</p>
+              )}
+            </div>
+            <button
+              type="button"
+              onClick={onClearPlan}
+              aria-label="Quitar estructura del mensaje"
+            >
+              <X size={16} />
+            </button>
+          </div>
+        )}
         <fieldset>
           <legend>¿Qué tienes en mente?</legend>
           <div className="vh-contact-options">
@@ -156,6 +191,33 @@ export default function ProjectContact({
           >
             Abrir WhatsApp <MessageCircle size={18} aria-hidden="true" />
           </a>
+          <div className="vh-summary-alternatives">
+            <button
+              type="button"
+              onClick={async () => {
+                try {
+                  await navigator.clipboard.writeText(draft.text);
+                  setCopyStatus("Mensaje copiado.");
+                } catch {
+                  setCopyStatus(
+                    "Puedes seleccionar y copiar el texto de arriba.",
+                  );
+                }
+              }}
+            >
+              <Copy size={14} aria-hidden="true" /> Copiar mensaje
+            </button>
+            <a
+              href={`mailto:${contact.email}?subject=${encodeURIComponent("Mi proyecto web con Valhora")}&body=${encodeURIComponent(draft.text)}`}
+            >
+              <Mail size={14} aria-hidden="true" /> Usar correo
+            </a>
+          </div>
+          {copyStatus && (
+            <p role="status" className="vh-copy-status">
+              {copyStatus}
+            </p>
+          )}
           <button
             type="button"
             className="vh-text-link"

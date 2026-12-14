@@ -2,6 +2,8 @@
 
 19 de octubre de 2026. Fuente visual: identidad existente de Valhora Webforms y dirección documentada en [REDISENO-VALHORA.md](./REDISENO-VALHORA.md).
 
+La ampliación posterior que aplica la investigación de referencias, sus pruebas y capturas actuales se documenta en [EXPERIENCIA-REFERENCIAS.md](./EXPERIENCIA-REFERENCIAS.md) y [AUDITORIA-EXPERIENCIA.json](./AUDITORIA-EXPERIENCIA.json).
+
 ## Comprobaciones del código
 
 - Compilación de producción con Vite: correcta.

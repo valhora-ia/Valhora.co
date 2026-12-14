@@ -11,7 +11,6 @@ import {
   ArrowRight,
   ArrowUpRight,
   Check,
-  Code2,
   Instagram,
   Mail,
   MessageCircle,
@@ -24,10 +23,14 @@ import ProjectContact from "@/components/site/ProjectContact";
 import { contact, faqs, services } from "@/components/site/site-content";
 import SiteSchema from "@/components/site/SiteSchema";
 import ProcessTimeline from "@/components/site/ProcessTimeline";
+import HeroScene from "@/components/site/HeroScene";
+import ServicePreview from "@/components/site/ServicePreview";
+import ProjectPlanner from "@/components/site/ProjectPlanner";
+import type { ProjectPlan } from "@/components/site/project-plan";
 import { useSEO } from "@/lib/seo";
-import hand from "@/assets/valhora-hand.webp";
 import symbol from "@/assets/valhora-symbol.png";
 import "@/styles/valhora-site.css";
+import "@/styles/valhora-experience.css";
 
 function Reveal({
   children,
@@ -60,6 +63,7 @@ export default function Index() {
   const reduced = useReducedMotion();
   const [service, setService] = useState(0);
   const [contactService, setContactService] = useState("corporativa");
+  const [projectPlan, setProjectPlan] = useState<ProjectPlan | null>(null);
   const serviceTabs = useRef<(HTMLButtonElement | null)[]>([]);
   const { scrollYProgress } = useScroll();
   useSEO({
@@ -75,7 +79,17 @@ export default function Index() {
   }, []);
   function chooseService(index: number) {
     setService(index);
-    setContactService(services[index].id);
+    selectContactService(services[index].id);
+  }
+  function selectContactService(id: string) {
+    setContactService(id);
+    setProjectPlan(null);
+  }
+  function applyPlan(plan: ProjectPlan) {
+    setProjectPlan(plan);
+    setContactService(plan.service);
+    const index = services.findIndex((item) => item.id === plan.service);
+    if (index >= 0) setService(index);
   }
   function handleServiceKeys(event: React.KeyboardEvent, index: number) {
     let next = index;
@@ -147,27 +161,20 @@ export default function Index() {
                   </div>
                 </motion.div>
               </div>
-              <div className="vh-hero-art">
-                <div className="vh-orbit vh-orbit-one" aria-hidden="true" />
-                <div className="vh-orbit vh-orbit-two" aria-hidden="true" />
-                <img
-                  className="vh-hand"
-                  src={hand}
-                  width="1110"
-                  height="1200"
-                  alt="El símbolo de Valhora en violeta y azul, suspendido sobre una mano robótica"
-                />
-                <span className="vh-art-caption vh-art-caption-bottom">
-                  <Code2 size={14} aria-hidden="true" /> DESARROLLO CON CRITERIO
-                </span>
-              </div>
+              <HeroScene />
             </div>
             <div className="vh-container vh-hero-bottom">
               <p>Antes de publicar tu web</p>
               <ul>
-                <li><span>01</span> Revisas el diseño con nosotros</li>
-                <li><span>02</span> La probamos en celular</li>
-                <li><span>03</span> Probamos formularios y enlaces</li>
+                <li>
+                  <span>01</span> Revisas el diseño con nosotros
+                </li>
+                <li>
+                  <span>02</span> La probamos en celular
+                </li>
+                <li>
+                  <span>03</span> Probamos formularios y enlaces
+                </li>
               </ul>
             </div>
           </section>
@@ -247,7 +254,9 @@ export default function Index() {
                         onClick={() => chooseService(index)}
                         onKeyDown={(event) => handleServiceKeys(event, index)}
                       >
-                        <span className="vh-service-tab-number">{item.number}</span>
+                        <span className="vh-service-tab-number">
+                          {item.number}
+                        </span>
                         <span className="vh-service-tab-copy">
                           <strong>{item.name}</strong>
                           <small>{item.summary}</small>
@@ -261,7 +270,7 @@ export default function Index() {
                     <br />
                     <a
                       href="#contacto"
-                      onClick={() => setContactService("orientacion")}
+                      onClick={() => selectContactService("orientacion")}
                     >
                       Lo descubrimos contigo{" "}
                       <ArrowRight size={14} aria-hidden="true" />
@@ -289,6 +298,7 @@ export default function Index() {
                     <p className="vh-service-description">
                       {active.description}
                     </p>
+                    <ServicePreview service={active.id} />
                     <p className="vh-service-includes-label">Qué construimos</p>
                     <ul>
                       {active.includes.map((item) => (
@@ -303,14 +313,16 @@ export default function Index() {
                       <a
                         className="vh-text-link"
                         href="#contacto"
-                        onClick={() => setContactService(active.id)}
+                        onClick={() => selectContactService(active.id)}
                       >
-                        {active.cta}{" "}
-                        <ArrowRight size={18} aria-hidden="true" />
+                        {active.cta} <ArrowRight size={18} aria-hidden="true" />
                       </a>
                     </div>
                   </motion.div>
                 </AnimatePresence>
+              </Reveal>
+              <Reveal>
+                <ProjectPlanner onApply={applyPlan} />
               </Reveal>
             </div>
           </section>
@@ -326,7 +338,9 @@ export default function Index() {
                   <span className="vh-section-number">03 /</span> EL PROCESO
                 </p>
                 <h2 id="process-title" className="vh-process-title">
-                  <span className="vh-process-title-from">De «tengo una idea»</span>
+                  <span className="vh-process-title-from">
+                    De «tengo una idea»
+                  </span>
                   <motion.span
                     className="vh-process-title-to"
                     initial={reduced ? false : { opacity: 0, x: -10 }}
@@ -340,8 +354,7 @@ export default function Index() {
               </div>
               <p>
                 Sabes en qué estamos
-                <br />
-                y qué revisamos contigo.
+                <br />y qué revisamos contigo.
               </p>
             </Reveal>
             <Reveal>
@@ -365,7 +378,7 @@ export default function Index() {
                   href="#contacto"
                   className="vh-round-link"
                   aria-label="Conversar sobre integraciones para mi web"
-                  onClick={() => setContactService("orientacion")}
+                  onClick={() => selectContactService("orientacion")}
                 >
                   <ArrowUpRight size={25} />
                 </a>
@@ -437,6 +450,29 @@ export default function Index() {
                   <br />
                   Le damos forma contigo.
                 </p>
+                <ol className="vh-contact-next">
+                  <li>
+                    <span>01</span>
+                    <div>
+                      Revisamos tu idea.
+                      <small>Qué necesitas y qué debería lograr la web.</small>
+                    </div>
+                  </li>
+                  <li>
+                    <span>02</span>
+                    <div>
+                      Aclaramos lo que vamos a construir.
+                      <small>Páginas, contenido y funciones.</small>
+                    </div>
+                  </li>
+                  <li>
+                    <span>03</span>
+                    <div>
+                      Te presentamos una propuesta.
+                      <small>Alcance, inversión y calendario acordados.</small>
+                    </div>
+                  </li>
+                </ol>
                 <a
                   className="vh-contact-direct"
                   href={`https://wa.me/${contact.whatsapp}`}
@@ -457,13 +493,23 @@ export default function Index() {
               </div>
               <ProjectContact
                 selectedService={contactService}
-                onSelectService={setContactService}
+                onSelectService={selectContactService}
+                plan={projectPlan}
+                onClearPlan={() => setProjectPlan(null)}
               />
             </Reveal>
           </section>
         </main>
         <footer className="vh-footer">
           <div className="vh-container">
+            <a
+              className="vh-footer-signature"
+              href="/login"
+              aria-label="Valhora, acceso al pipeline"
+            >
+              <span>VALHORA</span>
+              <ArrowUpRight aria-hidden="true" />
+            </a>
             <div className="vh-footer-top">
               <a
                 href="#inicio"
@@ -474,9 +520,9 @@ export default function Index() {
                 <span>VALHORA</span>
               </a>
               <p>
-                Ideas claras. Diseño con intención.
+                Diseño y desarrollo web.
                 <br />
-                Desarrollo que les da vida.
+                Desde Colombia.
               </p>
               <a
                 href={contact.instagram}

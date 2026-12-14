@@ -1,12 +1,4 @@
-import { useRef, useState } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import {
-  ArrowRight,
-  ArrowUpRight,
-  Check,
-  Layers3,
-  MousePointer2,
-} from "lucide-react";
+import { ArrowRight, ArrowUpRight } from "lucide-react";
 import {
   Dialog,
   DialogContent,
@@ -15,58 +7,35 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { briefAreas } from "./site-content";
+import ProjectComparison from "./ProjectComparison";
+import WebformsExperience from "./WebformsExperience";
 
 export default function ProjectStory() {
-  const [area, setArea] = useState(0);
-  const reduced = useReducedMotion();
-  const tabs = useRef<(HTMLButtonElement | null)[]>([]);
-  function moveTab(event: React.KeyboardEvent, index: number) {
-    let next = index;
-    if (event.key === "ArrowRight") next = (index + 1) % briefAreas.length;
-    else if (event.key === "ArrowLeft")
-      next = (index + briefAreas.length - 1) % briefAreas.length;
-    else if (event.key === "Home") next = 0;
-    else if (event.key === "End") next = briefAreas.length - 1;
-    else return;
-    event.preventDefault();
-    setArea(next);
-    tabs.current[next]?.focus();
-  }
   return (
     <Dialog>
       <article className="vh-case">
-        <DialogTrigger asChild>
-          <button
-            type="button"
-            className="vh-case-visual"
-            aria-label="Explorar el proyecto Valhora Webforms"
-          >
-            <div className="vh-browser-bar" aria-hidden="true">
-              <span className="vh-browser-dots">
-                <i />
-                <i />
-                <i />
-              </span>
-              <span>Valhora Webforms</span>
-              <ArrowUpRight size={15} />
-            </div>
-            <div className="vh-case-image">
-              <img
-                src="/images/webforms-desktop.jpg"
-                width="1280"
-                height="720"
-                alt="Pantalla real de Valhora Webforms con acceso al cuestionario e identidad violeta y azul"
-                loading="lazy"
-                decoding="async"
-              />
-            </div>
-            <span className="vh-case-open">
-              <MousePointer2 size={15} aria-hidden="true" /> Explora el proyecto{" "}
-              <ArrowUpRight size={16} aria-hidden="true" />
+        <div className="vh-case-visual">
+          <div className="vh-browser-bar" aria-hidden="true">
+            <span className="vh-browser-dots">
+              <i />
+              <i />
+              <i />
             </span>
-          </button>
-        </DialogTrigger>
+            <span>Valhora Webforms</span>
+            <ArrowUpRight size={15} />
+          </div>
+          <ProjectComparison />
+          <DialogTrigger asChild>
+            <button
+              type="button"
+              className="vh-case-open"
+              aria-label="Explorar el proyecto Valhora Webforms"
+            >
+              Entra en la experiencia{" "}
+              <ArrowUpRight size={16} aria-hidden="true" />
+            </button>
+          </DialogTrigger>
+        </div>
         <div className="vh-case-info">
           <h3>
             Valhora
@@ -77,14 +46,14 @@ export default function ProjectStory() {
             </span>
           </h3>
           <p>
-            Las preguntas correctas.
+            Una conversación mejor organizada.
             <br />
-            Un mejor punto de partida.
+            Un proyecto que empieza con contexto.
           </p>
           <p className="vh-case-description">
-            Diseñamos una experiencia que transforma las ideas de un cliente en
-            un brief organizado. La misma atención al detalle que llevamos a tu
-            web.
+            Creamos nuestra herramienta para recoger lo que importa antes de
+            diseñar: el negocio, sus objetivos, el contenido y la identidad. Del
+            primer acceso a un brief que se puede guardar y exportar.
           </p>
           <DialogTrigger asChild>
             <button className="vh-text-link" type="button">
@@ -93,75 +62,42 @@ export default function ProjectStory() {
           </DialogTrigger>
         </div>
       </article>
-      <DialogContent className="vh-project-dialog">
-        <DialogHeader>
-          <p className="vh-eyebrow">DE LA IDEA AL BRIEF</p>
-          <DialogTitle>Un buen proyecto empieza por entenderte.</DialogTitle>
-          <DialogDescription>
-            Webforms es nuestra herramienta para organizar el contexto de cada
-            proyecto. Explora las seis áreas que orientan el diseño.
-          </DialogDescription>
-        </DialogHeader>
-        <div
-          className="vh-brief-tabs"
-          role="tablist"
-          aria-label="Áreas de Webforms"
-        >
-          {briefAreas.map((item, index) => (
-            <button
-              key={item.name}
-              ref={(element) => {
-                tabs.current[index] = element;
-              }}
-              id={`brief-tab-${index}`}
-              aria-controls="brief-panel"
-              role="tab"
-              aria-selected={area === index}
-              tabIndex={area === index ? 0 : -1}
-              onClick={() => setArea(index)}
-              onKeyDown={(event) => moveTab(event, index)}
-            >
-              <span>{String(index + 1).padStart(2, "0")}</span>
-              {item.name}
-            </button>
-          ))}
+      <div className="vh-case-storyline">
+        <div>
+          <span>01 / EL RETO</span>
+          <p>Reunir el contexto sin perderlo entre mensajes y archivos.</p>
         </div>
-        <AnimatePresence mode="wait" initial={false}>
-          <motion.div
-            key={area}
-            role="tabpanel"
-            id="brief-panel"
-            aria-labelledby={`brief-tab-${area}`}
-            tabIndex={0}
-            className="vh-brief-panel"
-            initial={{ opacity: reduced ? 1 : 0, y: reduced ? 0 : 6 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: reduced ? 1 : 0 }}
-            transition={{ duration: 0.16 }}
-          >
-            <span className="vh-brief-number" aria-hidden="true">
-              {String(area + 1).padStart(2, "0")}
-            </span>
-            <Layers3 size={27} aria-hidden="true" />
-            <h3>{briefAreas[area].title}</h3>
-            <p>{briefAreas[area].description}</p>
-            <div className="vh-case-tags">
-              {briefAreas[area].tags.map((tag) => (
-                <span key={tag}>{tag}</span>
-              ))}
-            </div>
-          </motion.div>
-        </AnimatePresence>
-        <div className="vh-project-outcomes">
-          <span>
-            <Check size={15} /> Recorrido guiado
-          </span>
-          <span>
-            <Check size={15} /> Guardado de respuestas
-          </span>
-          <span>
-            <Check size={15} /> Exportación en PDF
-          </span>
+        <div>
+          <span>02 / LA DECISIÓN</span>
+          <p>
+            Un recorrido por áreas, con preguntas que ayudan a pensar el
+            proyecto.
+          </p>
+        </div>
+        <div>
+          <span>03 / LA ENTREGA</span>
+          <p>
+            Acceso, respuestas guardadas y un brief que el equipo puede
+            consultar y exportar.
+          </p>
+        </div>
+      </div>
+      <DialogContent className="vh-project-dialog vh-case-dialog">
+        <div className="vh-dialog-scroll">
+          <DialogHeader>
+            <p className="vh-eyebrow">DENTRO DE WEBFORMS</p>
+            <DialogTitle>Del contexto a un brief.</DialogTitle>
+            <DialogDescription>
+              Una herramienta propia de Valhora. Esta muestra resume seis áreas
+              del producto para que puedas probar su lógica de interacción.
+            </DialogDescription>
+          </DialogHeader>
+          <WebformsExperience />
+          <p className="vh-case-product-note">
+            El producto completo incluye acceso con cuenta, guardado de
+            respuestas y exportación en PDF. Esta demo usa datos de ejemplo y
+            permite descargar un resumen en texto.
+          </p>
         </div>
       </DialogContent>
     </Dialog>

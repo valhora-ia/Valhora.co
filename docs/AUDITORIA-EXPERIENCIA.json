@@ -1,0 +1,111 @@
+{
+  "ambient": [
+    {
+      "animation": "vh-light",
+      "duration": "4s",
+      "iterations": "1"
+    },
+    {
+      "animation": "vh-float",
+      "duration": "4s",
+      "iterations": "1"
+    }
+  ],
+  "brokenAnchors": [],
+  "canonical": "https://valhora.co/",
+  "duplicateIds": [],
+  "features": {
+    "comparison": true,
+    "contactTarget": true,
+    "heroScene": true,
+    "planner": true,
+    "serviceDemo": true,
+    "signature": true,
+    "stageSamples": 1
+  },
+  "fonts": {
+    "inter": true,
+    "michroma": true,
+    "sora": true
+  },
+  "h1Count": 1,
+  "images": [
+    {
+      "loaded": true,
+      "src": "/assets/valhora-symbol-Dp7P8O58.png"
+    },
+    {
+      "loaded": true,
+      "src": "/assets/valhora-hand-D2URUBuy.webp"
+    },
+    {
+      "loaded": true,
+      "src": "/images/webforms-desktop.jpg"
+    },
+    {
+      "loaded": true,
+      "src": "/assets/valhora-symbol-Dp7P8O58.png"
+    }
+  ],
+  "ogImage": "https://valhora.co/images/valhora-home.jpg",
+  "retired": {
+    "caption": false,
+    "caseEyebrow": false,
+    "caseTags": false,
+    "pause": false,
+    "principles": false
+  },
+  "sections": [
+    "inicio",
+    "trabajo",
+    "servicios",
+    "proceso",
+    "preguntas",
+    "contacto"
+  ],
+  "url": "http://127.0.0.1:5191/",
+  "viewport": {
+    "height": 720,
+    "scrollWidth": 1265,
+    "width": 1265
+  },
+  "consoleErrors": [],
+  "productionHandoff": {
+    "hash": "#tu-proyecto",
+    "hasLanding": true,
+    "hasOrderedStructure": true,
+    "hasOptionalFeatures": true
+  },
+  "processStages": [
+    {
+      "name": "Brief",
+      "title": "Entendemos tu negocio.",
+      "sampleVisible": true
+    },
+    {
+      "name": "Diseño",
+      "title": "Ves cómo será tu web.",
+      "sampleVisible": true
+    },
+    {
+      "name": "Desarrollo",
+      "title": "La propuesta empieza a funcionar.",
+      "sampleVisible": true
+    },
+    {
+      "name": "Lanzamiento",
+      "title": "Tu web sale al aire.",
+      "sampleVisible": true
+    }
+  ],
+  "wideViewport": {
+    "headerOverflow": false,
+    "scrollWidth": 1425,
+    "width": 1425
+  },
+  "menuFirstFocus": "#trabajo",
+  "menuLastFocus": "Cerrar",
+  "menuReturnFocus": "Explorar Valhora",
+  "compiledScript": "/assets/index-qu6cRHke.js",
+  "productionDemoDownloadVisible": true
+}
