@@ -55,10 +55,11 @@ const BlogPost = () => {
   const content = slug ? blogContent[slug] : null;
 
   useSEO({
-    title: post ? `${post.title} | VALHORA Blog` : 'Artículo no encontrado | VALHORA',
+    title: post ? `${post.title} | VALHORA` : 'Artículo no encontrado | VALHORA',
     description: post?.excerpt,
     path: `/blog/${slug ?? ''}`,
     ogType: 'article',
+    noindex: !post,
   });
 
   useEffect(() => {

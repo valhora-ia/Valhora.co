@@ -7,6 +7,7 @@ interface SEOOptions {
   description?: string;
   path: string;
   ogType?: "website" | "article";
+  noindex?: boolean;
 }
 
 function setMeta(selector: string, attr: string, value: string) {
@@ -21,7 +22,7 @@ function setMeta(selector: string, attr: string, value: string) {
   el.setAttribute(attr, value);
 }
 
-export function useSEO({ title, description, path, ogType = "website" }: SEOOptions) {
+export function useSEO({ title, description, path, ogType = "website", noindex = false }: SEOOptions) {
   useEffect(() => {
     const url = `${SITE_URL}${path}`;
     document.title = title;
@@ -37,6 +38,8 @@ export function useSEO({ title, description, path, ogType = "website" }: SEOOpti
     setMeta('meta[property="og:url"]', "content", url);
     setMeta('meta[property="og:type"]', "content", ogType);
 
+    setMeta('meta[name="robots"]', "content", noindex ? "noindex, nofollow" : "index, follow, max-image-preview:large");
+
     let canonical = document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]');
     if (!canonical) {
       canonical = document.createElement("link");
@@ -44,5 +47,5 @@ export function useSEO({ title, description, path, ogType = "website" }: SEOOpti
       document.head.appendChild(canonical);
     }
     canonical.setAttribute("href", url);
-  }, [title, description, path, ogType]);
+  }, [title, description, path, ogType, noindex]);
 }

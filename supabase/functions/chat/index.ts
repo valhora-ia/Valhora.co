@@ -35,9 +35,41 @@ serve(async (req) => {
   }
 
   try {
-    const { messages } = await req.json();
+    const body = await req.json();
     const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
     if (!LOVABLE_API_KEY) throw new Error("LOVABLE_API_KEY is not configured");
+
+    // Validate and sanitize caller-supplied messages: only user/assistant
+    // roles, string content, capped count and length. The system prompt is
+    // owned by the server and can never be supplied by the caller.
+    const rawMessages = body?.messages;
+    if (!Array.isArray(rawMessages) || rawMessages.length === 0) {
+      return new Response(JSON.stringify({ error: "Solicitud inválida." }), {
+        status: 400,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    const MAX_MESSAGES = 30;
+    const MAX_CONTENT_LENGTH = 2000;
+    const messages = rawMessages
+      .slice(-MAX_MESSAGES)
+      .filter(
+        (m): m is { role: string; content: string } =>
+          m !== null &&
+          typeof m === "object" &&
+          (m.role === "user" || m.role === "assistant") &&
+          typeof m.content === "string" &&
+          m.content.trim().length > 0
+      )
+      .map((m) => ({ role: m.role, content: m.content.slice(0, MAX_CONTENT_LENGTH) }));
+
+    if (messages.length === 0 || messages[messages.length - 1].role !== "user") {
+      return new Response(JSON.stringify({ error: "Solicitud inválida." }), {
+        status: 400,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
 
     const response = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
       method: "POST",

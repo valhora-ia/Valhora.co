@@ -39,9 +39,9 @@ interface FinanceHostingDialogProps {
   projects: PipelineProject[];
   hostingToEdit?: PipelineFinanceHosting | null;
   isSubmitting?: boolean;
-  onDelete?: (() => Promise<void>) | undefined;
+  onDelete?: (() => Promise<unknown>) | undefined;
   onOpenChange: (open: boolean) => void;
-  onSubmit: (payload: PipelineFinanceHostingInsertInput) => Promise<void>;
+  onSubmit: (payload: PipelineFinanceHostingInsertInput) => Promise<unknown>;
 }
 
 interface DraftState {
@@ -152,7 +152,7 @@ export function FinanceHostingDialog({
     try {
       setSubmitting(true);
       setError("");
-      await onSubmit(parsed.data);
+      await onSubmit(parsed.data as PipelineFinanceHostingInsertInput);
       onOpenChange(false);
     } catch (submitError) {
       setError(submitError instanceof Error ? submitError.message : "No se pudo guardar el hosting.");

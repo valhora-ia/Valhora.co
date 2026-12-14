@@ -207,7 +207,7 @@ class TeamTasksRemoteTimeoutError extends Error {
   }
 }
 
-async function withTeamTasksTimeout<T>(promise: Promise<T>): Promise<T> {
+async function withTeamTasksTimeout<T>(promise: PromiseLike<T>): Promise<T> {
   return await Promise.race([
     promise,
     new Promise<T>((_, reject) => {
@@ -1344,7 +1344,7 @@ export async function createPipelineTeamTask(input: PipelineTeamTaskInsertInput)
     throw new Error("Tu sesiÃ³n no estÃ¡ autorizada para crear tareas.");
   }
 
-  const parsed = teamTaskInsertSchema.parse(input);
+  const parsed = teamTaskInsertSchema.parse(input) as PipelineTeamTaskInsertInput;
   const payload = toTeamTaskPayload(parsed);
   const insertPayload = {
     owner_user_id: user.id,
@@ -1430,7 +1430,7 @@ export async function updatePipelineTeamTask(
   }
 
   const normalizedTaskId = taskId.trim();
-  const parsed = teamTaskInsertSchema.parse(input);
+  const parsed = teamTaskInsertSchema.parse(input) as PipelineTeamTaskInsertInput;
   const payload = toTeamTaskPayload(parsed);
 
   const updateLocalTask = () => {

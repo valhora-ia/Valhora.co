@@ -35,9 +35,9 @@ interface TimelineTaskDialogProps {
   projects: PipelineProject[];
   taskToEdit?: PipelineTeamTask | null;
   isSubmitting?: boolean;
-  onDelete?: (() => Promise<void>) | undefined;
+  onDelete?: (() => Promise<unknown>) | undefined;
   onOpenChange: (open: boolean) => void;
-  onSubmit: (payload: PipelineTeamTaskInsertInput) => Promise<void>;
+  onSubmit: (payload: PipelineTeamTaskInsertInput) => Promise<unknown>;
 }
 
 interface TaskDraft {
@@ -123,7 +123,7 @@ export function TimelineTaskDialog({
     try {
       setError("");
       setSubmitting(true);
-      await onSubmit(parsed.data);
+      await onSubmit(parsed.data as PipelineTeamTaskInsertInput);
       onOpenChange(false);
     } catch (submitError) {
       setError(submitError instanceof Error ? submitError.message : "No se pudo guardar la tarea.");

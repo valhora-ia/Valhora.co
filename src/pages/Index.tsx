@@ -37,6 +37,12 @@ function Reveal({
   className?: string;
 }) {
   const reduced = useReducedMotion();
+  useSEO({
+    title: 'Diseño de Páginas Web en Bogotá con IA | VALHORA',
+    description: 'Agencia de diseño de páginas web en Bogotá. Creamos sitios web con inteligencia artificial, rápidos y optimizados para Google que convierten visitas en clientes.',
+    path: '/',
+    ogType: 'website',
+  });
   return (
     <motion.div
       className={className}
